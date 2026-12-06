@@ -68,6 +68,7 @@ patches/    16GB 内存映射的源码补丁（UEFI-sheng / 安装器）
 8. [docs/08-driver-update.md](docs/08-driver-update.md) — 只更新驱动（pnputil / 离线 DISM）
 9. [docs/09-upstream-official-flow.md](docs/09-upstream-official-flow.md) — 上游官方安装器（v1.1.10 `install.bat` / `--flash-uefi`）
 10. [docs/10-upstream-repos.md](docs/10-upstream-repos.md) — 上游 17 个仓库索引与构建/刷写相关说明
+11. [docs/11-maintenance.md](docs/11-maintenance.md) — 日常维护：上游更新 → 合并 16GB → 跑官方安装器 → 提交仓库
 
 ---
 
