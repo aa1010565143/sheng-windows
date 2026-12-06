@@ -62,6 +62,42 @@ copy /y C:\Windows\System32\sethc_orig.exe   C:\Windows\System32\sethc.exe
 | `0xc0000017` / `0xc000009a` | 内存/资源不足（内存映射问题） |
 | `INACCESSIBLE_BOOT_DEVICE (0x7B)` | 存储驱动（`storufs.sys` 是 Windows 自带的，一般不会是它） |
 
+## 两个槽都起不来：`fastboot boot` 与 `continue` 全部报 `Device Error`
+
+**症状**
+
+```
+fastboot boot <任意镜像>  ->  FAILED (remote: 'Failed to load/authenticate boot image: Device Error')
+fastboot continue          ->  FAILED (remote: 'Failed to load image from partition: Device Error')
+fastboot reboot            ->  5 秒后又回到 fastboot
+slot-successful:a/b: no    ->  retry-count 每次减 1
+```
+
+但 `fastboot flash`、`getvar partition-size` 全部正常 —— 很容易误判成"镜像坏了"或"变砖"。
+
+**根因**：本机实测是 **LUN4（boot_a / boot_b 所在的那颗 UFS LUN）的 GPT 被写坏**。
+`getvar partition-size:boot_*` 仍然返回正确值（读的是能解析的那一份 GPT），
+但 ABL 真正加载 boot 镜像时按坏掉的那份找 LBA → 读到垃圾 → `EFI_DEVICE_ERROR` → 强制 fastboot。
+
+诱因：UEFI 在启动 Windows 时会跨所有 4K LUN 改写 `*_a/_b` 的 GPT 属性
+（`ShengRefreshActiveSlotABootAttrs` / `ShengBootHyperOs`）。LUN4 的分区项不是 32 个而是 **96 个**，
+若这一步按错误的 npe/扇区几何写入，就会破坏 LUN4 的 GPT。
+
+**修复**（用官方 fastboot ROM 里的 `gpt_both4.bin`）：
+
+```bash
+fastboot flash partition:4 gpt_both4.bin     # 恢复 LUN4 主+备 GPT
+fastboot erase misc                          # 清掉可能残留的 BCB
+fastboot reboot-bootloader
+fastboot --set-active=b
+fastboot continue                            # 这次应该 OKAY
+```
+
+刷之前先确认 ROM 的 LUN4 布局与设备一致（`boot_a` 应该是 192 MiB / `0xC000000`，
+`vendor_boot` 96 MiB，`dtbo` 24 MiB，`imagefv` 48 MiB）。`gpt_both4.bin` 是 11 扇区、96 项、4K LBA。
+
+> 实测：刷完 `partition:4` 后 `fastboot continue` 立刻从 `Device Error` 变成 `OKAY`，设备恢复启动。
+> 代价是 slot 属性被重置、boot_b 里的内核需要另行恢复（我们当时为了排查刷了 OS3 的 `boot.img`）。
 ## A/B 槽相关
 
 ```bash

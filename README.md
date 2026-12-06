@@ -66,9 +66,18 @@ patches/    16GB 内存映射的源码补丁（UEFI-sheng / 安装器）
 6. [docs/06-16gb-uefi.md](docs/06-16gb-uefi.md) — 16GB 静态映射 + 合并进 v1.1.0
 7. [docs/07-troubleshooting.md](docs/07-troubleshooting.md) — 0xc0000185、蓝屏、密码、A/B 槽
 8. [docs/08-driver-update.md](docs/08-driver-update.md) — 只更新驱动（pnputil / 离线 DISM）
+9. [docs/09-upstream-official-flow.md](docs/09-upstream-official-flow.md) — 上游官方安装器（v1.1.10 `install.bat` / `--flash-uefi`）
 
 ---
 
+## 先用官方安装器（v1.1.10+）
+
+上游从 v1.1.10 起提供 Windows 端的 `installer\install.bat` 与 macOS/Linux 的 `install.sh`，
+支持 `--download-iso` 自动下载 ISO、`--flash-uefi yes` 刷到**非活跃槽**（保留原厂 HyperOS）、
+`--update-drivers` 原地更新驱动 + UEFI 并回读校验。16GB 机型用 `--uefi` 指定本仓库的合并镜像即可。
+详见 [docs/09](docs/09-upstream-official-flow.md)。
+
+下面的手工流程用于理解原理、以及上游不支持 16GB 时的兜底。
 ## 最小流程（假设工具链已就绪）
 
 ```bash
@@ -110,6 +119,7 @@ fastboot boot UEFI-sheng-16gb.img        # 进 WinPE 自动安装
 | 选 HyperOS 后回不到 Windows | A/B 槽被切到 B，ABL 只认 `boot_b` | `fastboot --set-active=a`，或重刷 `boot_a` |
 | 接了磁吸键盘开机后，插充电器不充电 | v1.1.2 之前的 QcomAudio / NanosicKeyboard 驱动问题 | 更新到 v1.1.2 驱动，见 [08](docs/08-driver-update.md) |
 | Wi-Fi 持续下载大文件时蓝屏 `0x14B` | v1.1.9 之前 WCN7850 `RecoveryPolicy=1` 直调 `KeBugCheckEx` | 升级 v1.1.10 驱动 + 跑 `FixWcn7850PciePm.ps1`，见 [08](docs/08-driver-update.md) |
+| 刷完 UEFI 后两个槽都起不来，`fastboot boot`/`continue` 全报 `Device Error` | **LUN4 的 GPT 被写坏**（UEFI 跨 LUN 改槽属性时几何不匹配） | `fastboot flash partition:4 gpt_both4.bin` + `erase misc` + `continue`，见 [07](docs/07-troubleshooting.md) |
 
 ---
 

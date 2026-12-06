@@ -3,6 +3,16 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-06 · 事故记录：LUN4 GPT 被写坏导致双槽全挂
+
+刷 v1.1.10 UEFI 到 `boot_a` 后，设备进入"任何 boot 都报 `Device Error`、两个槽都起不来"的状态。
+
+- 症状：`fastboot boot` / `continue` 均 `Device Error`，`reboot` 5 秒回 fastboot，slot retry 递减
+- 根因：**LUN4 的 GPT 损坏**（UEFI 跨 LUN 改 `*_a/_b` 属性时几何不匹配；LUN4 是 96 个分区项）
+- 修复：`fastboot flash partition:4 <官方 ROM>/gpt_both4.bin` + `erase misc` + `reboot-bootloader` + `continue`
+- 结论：**恢复后暂时留在 v1.0.2 的 16GB UEFI**，v1.1.10 的 UEFI 待上游确认后再上
+
+详见 [docs/07](docs/07-troubleshooting.md)。
 ## 2026-12-06 · 同步上游 v1.1.10
 
 **上游变化（v1.1.10）**
