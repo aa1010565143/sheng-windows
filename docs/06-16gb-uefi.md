@@ -95,6 +95,9 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
 
+> 2026-12-07 实测：v1.1.16 UEFI + 16GB 合并镜像，Windows 任务管理器显示 **≈15 GB**；
+> 官方 `install.bat --update-drivers` 升级后屏幕自动旋转生效。
+
 ## 5. 版本对照（v1.0.2 / v1.1.0 / v1.1.2 / v1.1.10）
 
 | 上游版本 | `dist/UEFI-sheng-12gb.img` sha256 | 说明 |

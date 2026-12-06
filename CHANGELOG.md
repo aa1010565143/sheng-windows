@@ -3,6 +3,15 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · 实机验证通过
+
+- 设备：sheng / 16 GB / 1 TB / HyperOS OS4.0.2.0.XPYCNXM
+- 组合：UEFI `UEFI-sheng-16gb-v1.1.16.img`（`c625ed2f…`）+ 官方 `install.bat --update-drivers`
+- 结果：
+  - Windows 正常启动（Sharky 菜单 → 默认 Windows）
+  - 内存显示 **≈15 GB**（16 GB 静态表生效）
+  - 屏幕**自动旋转**生效（v1.1.16 的 QSH 加速度计）
+  - 安卓保留在 slot A（`fastboot --set-active=a` 切换）
 ## 2026-12-07 · 同步上游 v1.1.16
 
 **上游变化（v1.1.16）**
