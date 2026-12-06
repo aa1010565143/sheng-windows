@@ -84,3 +84,21 @@ fastboot --set-active=a
 ```
 
 如果要彻底恢复原厂分区表，再用第 02 篇的 `gpt_restore.bin`。
+
+## 一键切槽脚本（Windows 桌面）
+
+仓库 `scripts/` 下有两个批处理，放到 Windows 桌面双击即可：
+
+| 脚本 | 作用 |
+|---|---|
+| `switch-to-android.bat`（切到安卓.bat） | 若在安卓则 `adb reboot bootloader`；等待 fastboot；`fastboot --set-active=a`；`fastboot reboot` |
+| `switch-to-windows.bat`（切回Windows.bat） | 同上，改成 `--set-active=b`，重启后出 Sharky 菜单 |
+
+脚本逻辑要点：
+
+- 先探测当前状态（`fastboot devices` / `adb get-state`），已在 fastboot 就跳过 adb 步骤
+- 等待用 `ping -n 2 127.0.0.1` 而不是 `timeout`（`timeout` 在输入被重定向时会立刻失败）
+- 最多等 40 秒；超时会提示手动进 fastboot
+- 结尾 `pause`，错误信息会留在窗口里
+
+实测（2026-12-07）：从 fastboot 双击切到安卓 → 安卓正常启动；在安卓里双击切回 Windows → Sharky 菜单正常。
