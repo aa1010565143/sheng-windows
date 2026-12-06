@@ -53,6 +53,27 @@ fastboot reboot
 
 或者重新 `fastboot flash boot_a <UEFI>`（`set-active` 更轻）。
 
+## 实测：菜单的"一次性"语义（2026-12-07，v1.1.16）
+
+三轮实测（UEFI 在 slot B，安卓在 slot A）：
+
+| 轮次 | 操作 | 结果 |
+|---|---|---|
+| 1 | `fastboot --set-active=b` + 重启 | 出 Sharky 菜单 → 默认 Windows ✅ |
+| 2 | 菜单里选 HyperOS | 切到 slot A，**安卓正常启动**（无 fastboot 循环、GPT 未损坏）✅ |
+| 3 | 再重启（不按键） | **直接进安卓，没有菜单**（活跃槽仍是 A） |
+
+结论：**菜单里的 HyperOS 是"永久切槽"**，不是"只进一次"。
+一旦进了安卓，ABL 之后只会启动 slot A；要回到菜单/Windows 必须：
+
+```bash
+fastboot --set-active=b
+```
+
+这是 Qualcomm bootctrl 的 1:1 语义（上游 commit `10996c3c` 就是在对齐它），不是 bug。
+想要"进一次安卓、下次自动回菜单"，需要上游在切槽时写 `misc` BCB 的 bootonce 标记——目前没有该实现。
+
+
 ## 回退到纯 Android
 
 `boot_a` 里的原厂 HyperOS 内核已被覆盖，回退需要官方 OS4 fastboot 包里的 `boot.img`：
