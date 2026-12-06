@@ -95,18 +95,25 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
 
-## 5. 版本对照（v1.0.2 / v1.1.0 / v1.1.2）
+## 5. 版本对照（v1.0.2 / v1.1.0 / v1.1.2 / v1.1.10）
 
 | 上游版本 | `dist/UEFI-sheng-12gb.img` sha256 | 说明 |
 |---|---|---|
 | v1.0.2 | `587407f6d16c30851a5399201a575bbdc1953ad94d9e8f70bb323d5020797813` | 旧版，WinPE 会因 `0xc0000185` 起不来 |
 | v1.1.0 | `7ddf35d3ace9731f24e607a497e72b115541e6be907b2c5a6281ae5fb128ab62` | 修复 ScsiDiskDxe 分片、SMEM 402 |
 | v1.1.2 | `7ddf35d3…`（与 v1.1.0 **完全相同**） | 只更新驱动（QcomAudio / NanosicKeyboard），UEFI 未变 |
+| v1.1.10 | `d00a49aaf9fe54d2b2d532411e68dd62f7d702046268e6ca882d51b56fc292fc` | UEFI 再次更新（含 16 GB 内存空洞、boot header v0–v2 修复）；另修 WCN7850 Wi-Fi `0x14B` |
 
-因此本仓库合并出来的 16GB 镜像在 v1.1.0 和 v1.1.2 上逐字节相同：
+对应合并后的 16 GB 镜像：
+
+| 基线 | 合并镜像 sha256 |
+|---|---|
+| v1.1.0 / v1.1.2 | `4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c` |
+| v1.1.10 | `6d647f9e67c51b061b7e38b848e3f8096bbf3d253c64411ff2afdd677e793ecf` |
+
+两者都满足：FD 内只差 1 字节（`0xFF8C`，`0x02 → 0x03`）、`sheng.dtb` 140142 字节未变、文件 790528 字节。
 
 ```
-sha256 4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c
-size   790528
-高区   0x8C0000000 + 0x340000000 -> 0xC00000000
+高区 0x8C0000000 + 0x340000000 -> 0xC00000000
 ```
+

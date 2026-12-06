@@ -109,6 +109,7 @@ fastboot boot UEFI-sheng-16gb.img        # 进 WinPE 自动安装
 | Windows 只认到 ~10.9 GB | 用了官方 12 GB 静态映射 | 用 16 GB 合并镜像，或等上游动态 SMEM 402 |
 | 选 HyperOS 后回不到 Windows | A/B 槽被切到 B，ABL 只认 `boot_b` | `fastboot --set-active=a`，或重刷 `boot_a` |
 | 接了磁吸键盘开机后，插充电器不充电 | v1.1.2 之前的 QcomAudio / NanosicKeyboard 驱动问题 | 更新到 v1.1.2 驱动，见 [08](docs/08-driver-update.md) |
+| Wi-Fi 持续下载大文件时蓝屏 `0x14B` | v1.1.9 之前 WCN7850 `RecoveryPolicy=1` 直调 `KeBugCheckEx` | 升级 v1.1.10 驱动 + 跑 `FixWcn7850PciePm.ps1`，见 [08](docs/08-driver-update.md) |
 
 ---
 

@@ -8,6 +8,19 @@
 
 **处理**：用 **v1.1.0+** 的 UEFI（把单次读写分片上限设为 2 MiB）。本仓库的合并镜像就是基于 v1.1.0。
 
+## 0x14B（持续 Wi-Fi 下载时蓝屏重启）
+
+`SOC_SUBSYSTEM_FAILURE`，来自 `qcwlanhmt8380.sys` 的 `WifiDeviceGoNoGo()`：
+`RecoveryPolicy = 1` 会直接 `KeBugCheckEx(0x14B)`。
+
+上游 v1.1.10 的修法：
+
+- `RecoveryPolicy = 4`（`WdfDeviceFailedAttemptRestart`，软重启网卡）
+- 在 `pci.sys` 真实 GUID 子键下写 `ASPMOptIn=0 / D3ColdSupported=0`
+- `DmaAddressWidth = 36`，让 Wi-Fi DMA 能覆盖 Bank 1 高端内存（8/12/16/24 GB 通用）
+
+升级方式：跑上游单文件 `FixWcn7850PciePm.ps1`（管理员 PowerShell，重启生效），
+详见 [docs/08](08-driver-update.md#d-v1110-的-wi-fi-0x14b-修复重点)。
 ## WinPE 找不到系统盘（中文镜像）
 
 `WinShengPeInstall.cmd` 用 `diskpart list disk` 的输出匹配 `Disk`，中文 WinPE 首列是「磁盘」。

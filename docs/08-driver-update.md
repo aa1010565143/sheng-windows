@@ -75,6 +75,37 @@ dism /English /Image:W:\ /ScratchDir:W:\WinSheng\PeScratch ^
 | v1.0.2 | `587407f6…` | 首个 8GB/12GB 双镜像版本 |
 | v1.1.0 | `7ddf35d3…` | 修 `0xc0000185`（ScsiDiskDxe 分片 2 MiB）、SMEM 402 动态内存表、安装器支持 `--flash-uefi` |
 | v1.1.2 | `7ddf35d3…`（相同） | QcomAudio + NanosicKeyboard 驱动更新：磁吸键盘开机时插充电器不充电 |
+| v1.1.10 | `d00a49aa…` | WCN7850 Wi-Fi `0x14B` 蓝屏修复（`RecoveryPolicy=4`、`pci.sys` GUID PM、36-bit DMA）、Adreno740/触摸/相机/传感器驱动更新、新增 `WinShengUefiFlash.exe` 与官方 `install.bat` |
 
-因此本仓库的 16GB 合并镜像在 v1.1.0 与 v1.1.2 上**完全相同**：
-`sha256 4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c`。
+本仓库的 16GB 合并镜像：
+v1.1.0 / v1.1.2 → `4918fd74…`，v1.1.10 → `6d647f9e…`。
+
+## D. v1.1.10 的 Wi-Fi `0x14B` 修复（重点）
+
+如果你已经装过 v1.1.9 / v1.1.10-pre，**不需要重下 123 MiB 整包**，上游单独提供了
+[`FixWcn7850PciePm.ps1`](https://github.com/SharkyWoA/SharkyWoA-sheng/releases/download/v1.1.10/FixWcn7850PciePm.ps1)。
+
+在平板**管理员 PowerShell**里跑一次并重启：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\FixWcn7850PciePm.ps1
+```
+
+它做的事（来自上游说明）：
+
+- `RecoveryPolicy` 从 `1`（直接 `KeBugCheckEx(0x14B)`）改成 **`4`**（`WdfDeviceFailedAttemptRestart`，软重启网卡，不蓝屏）
+- 在 `pci.sys` 真实 GUID 子键 `Device Parameters\e5b3b5ac-9725-4f78-963f-03dfb1d828c7` 下写
+  `ASPMOptIn=0` / `ASPMOptOut=1` / `D3ColdSupported=0` / `RecoveryDisabled=1`
+- `PCIEPolicy=1`，关掉 `S0D3ColdEnable` / `S0IdleEnable` / `LowPowerListenEnable` / `D3TimingOpEnable` 等
+- `powercfg` 无线节能 AC+DC 设为 0，`Set-NetAdapterPowerManagement` 关选择性挂起/WoWLAN
+- `DmaAddressWidth=36`、`NumOfMapRegisters=64`、`RxBufferBudget=4096`，**保留 Wi-Fi 7 (802.11be)**
+
+> 我们的机器是 v1.1.2 驱动基线，**必须**先走 A/B 更新驱动（QcomWcn7850 及其配套），
+> 再跑这个脚本；只跑脚本而驱动是旧版的话部分键值不生效。
+
+## E. v1.1.10 起有官方 Windows 安装器
+
+v1.1.10 的包里新增了 `installer/install.bat`，可以直接在 Windows 上双击，
+选择「更新所有驱动 + UEFI」。本仓库 `docs/01` 里那套 MSYS2/Python 手工工具链，
+只在我们当时（v1.1.0，还没有 install.bat）才有必要。
+

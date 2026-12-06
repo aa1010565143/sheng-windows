@@ -3,6 +3,26 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-06 · 同步上游 v1.1.10
+
+**上游变化（v1.1.10）**
+
+- 修复 **WCN7850 Wi-Fi 持续下载大文件时的 `0x14B` 蓝屏**：
+  `RecoveryPolicy = 4`、补 `pci.sys` 真实 GUID 电源管理键、`DmaAddressWidth = 36`、保留 Wi-Fi 7
+- **UEFI 再次更新**：`UEFI-sheng-12gb.img` → `d00a49aa…`（含 16 GB 内存空洞、boot header v0–v2 修复）
+- 驱动：Adreno740（KMD + D3D11 UMD）、NovatekTouch、QcomAudio、QcomCamera、QcomSensors
+- 工具：`WinShengGptFix.exe` 更新，新增 `WinShengUefiFlash.exe`
+- 新增 `installer/install.bat`（官方 Windows 安装器）与 `sheng-debug-linux-v2.img`
+- 单独附件 `FixWcn7850PciePm.ps1`：老用户免重下整包的 Wi-Fi 修复脚本
+
+**本仓库**
+
+- 16 GB 合并镜像基于 v1.1.10 重建：
+  `sha256 6d647f9e67c51b061b7e38b848e3f8096bbf3d253c64411ff2afdd677e793ecf`
+  （相对 v1.1.10 12gb 仍只差 1 字节、dtb 未变）
+- 新增 [docs/08](docs/08-driver-update.md) 的 Wi-Fi `0x14B` 修复一节与官方 `install.bat` 说明
+- [docs/07](docs/07-troubleshooting.md) 增加 `0x14B` 条目
+- [docs/06](docs/06-16gb-uefi.md) 版本对照补 v1.1.10 行
 ## 2026-12-06 · 同步上游 v1.1.2
 
 **上游变化（v1.1.2）**
