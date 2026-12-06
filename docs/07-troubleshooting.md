@@ -1,0 +1,82 @@
+# 07 · 故障排查
+
+## 0xc0000185（WinPE 起不来，蓝屏后自动重启回 Android）
+
+**根因（v1.1.0 修复说明）**：
+`bootaa64.efi` 一次性把 600+ MiB 的 `boot.wim` 读进内存时，UEFI 的 `ScsiDiskDxe` 单次同步/异步读
+超过 `ShengUfsMap < 4 GiB` 的 bounce buffer 上限 → `EFI_OUT_OF_RESOURCES` → `0xc0000185`。
+
+**处理**：用 **v1.1.0+** 的 UEFI（把单次读写分片上限设为 2 MiB）。本仓库的合并镜像就是基于 v1.1.0。
+
+## WinPE 找不到系统盘（中文镜像）
+
+`WinShengPeInstall.cmd` 用 `diskpart list disk` 的输出匹配 `Disk`，中文 WinPE 首列是「磁盘」。
+v1.1.0 已修（用纯 cmd 内建解析）。临时规避：换 en-US ISO。
+
+## 安装完重启又回到 Android
+
+UEFI 是 `fastboot boot` **临时加载**的，重启即失效 —— 这是设计如此。
+要么每次 `fastboot boot UEFI-*.img`，要么把它写进 `boot_a`（05 篇）。
+
+## 首次登录提示 “Your password has expired and must be changed.”
+
+unattend 里创建本地账号时用了空密码，Windows 会要求首次登录修改。
+
+**不需要 WinPE**，用系统自带的无障碍入口即可（需要实体键盘）：
+
+1. 登录界面连按 5 次 `Shift`（或点右下角「辅助功能」图标）
+2. 会弹出 **SYSTEM 权限** 的 cmd（v1.1.0 修复脚本预先把 `sethc.exe`/`utilman.exe` 换成 `cmd.exe`）
+3. `net user sheng 123456`
+4. 关窗，用 `sheng / 123456` 登录
+5. **务必恢复被替换的文件**（否则等于留了后门）：
+
+```cmd
+copy /y C:\Windows\System32\utilman_orig.exe C:\Windows\System32\utilman.exe
+copy /y C:\Windows\System32\sethc_orig.exe   C:\Windows\System32\sethc.exe
+```
+
+> 如果想在 WinPE 里离线改：`reg load` 挂载 `W:\Windows\System32\config\SAM` 后删掉对应用户的 `F` 值
+> （等于清空密码，先备份 SAM）。风险高于上面的 `net user` 方案。
+
+## 蓝屏/黑屏，但 WinPE 正常
+
+先用 **12 GB 官方镜像** 做对照：能进就说明是 16 GB 静态表或动态 SMEM 的问题；仍蓝屏则看错误码：
+
+| 错误码 | 方向 |
+|---|---|
+| `0xc000000f` | BCD 读不到（ESP 里的 `\EFI\Microsoft\Boot\BCD`） |
+| `0xc000000e` / `0xc0000225` | 找不到可引导设备（ESP/分区表） |
+| `0xc0000017` / `0xc000009a` | 内存/资源不足（内存映射问题） |
+| `INACCESSIBLE_BOOT_DEVICE (0x7B)` | 存储驱动（`storufs.sys` 是 Windows 自带的，一般不会是它） |
+
+## A/B 槽相关
+
+```bash
+fastboot getvar current-slot        # a / b
+fastboot --set-active=a             # 切回 UEFI 所在槽
+```
+
+- 选了 HyperOS 之后 ABL 会一直启动 `boot_b`，要回 Windows 必须 `--set-active=a`。
+- `boot_a` 被覆盖后，安卓只剩 `boot_b`；若 `boot_b` 有问题，需要官方 fastboot ROM 里的 `boot.img`。
+
+## 救砖路径（按顺序尝试）
+
+1. **音量减 + 电源** → fastboot：可刷 `boot_a`、GPT、stage，几乎全能救。
+2. `fastboot boot UEFI-*.img` → 进 Sharky 菜单 → 选 HyperOS / 进 WinPE。
+3. Android 系统里 `adb`（KernelSU 有 root）可以挂载 4K FAT32 分区做文件级修复：
+
+```bash
+adb shell su -c 'mkdir -p /mnt/t; mount -t vfat -o rw /dev/block/sda31 /mnt/t'
+adb shell su -c 'ls /mnt/t'
+```
+
+   - `sda30` = winesp(ESP)，`sda31` = winstage，`sda32` = win11
+   - 可以直接把 ESP 里的 `bootmgfw.efi` 改名来「隐藏 Windows」，让 UEFI 自动进 WinPE
+4. 恢复 GPT：`fastboot flash partition:0 gpt_restore.bin`。
+
+## 其它实测细节
+
+- 4K FAT32 镜像在 Android/Linux 下可直接 `mount -t vfat`，在 Windows 里不能直接挂载。
+- `mdir` 显示 >2 GiB 文件为负数是显示 bug。
+- `fastboot flash` 到 192 MiB 的 `boot_a` 只写 772 KiB，尾部残留不影响启动。
+- Windows 首启会自行重启 1~2 次（specialize/OOBE），此时若从 Android 侧看会以为「失败回安卓」，正常。
