@@ -1,0 +1,27 @@
+# Changelog
+
+本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
+并维护一份 16 GB 内存映射的 UEFI 合并镜像。
+
+## 2026-12-06 · 同步上游 v1.1.2
+
+**上游变化（v1.1.2）**
+
+- 修复：平板连接磁吸键盘并开机时，新插入的充电器无法充电
+  → 驱动更新：`QcomAudio`、`NanosicKeyboard`（`*.sys/.inf/.cat`）
+- 移除 `dist/UEFI-sheng-test.img`
+- **UEFI 镜像未变**：`UEFI-sheng-12gb.img` 仍是 `7ddf35d3…`，与 v1.1.0 逐字节相同
+
+**本仓库**
+
+- 新增 [docs/08-driver-update.md](docs/08-driver-update.md)：在线 `pnputil` / 离线 DISM 两种只更新驱动的做法
+- [docs/06-16gb-uefi.md](docs/06-16gb-uefi.md) 增加版本对照表
+- 合并镜像结论：16 GB 版在 v1.1.0 / v1.1.2 上完全相同
+  `sha256 4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c`
+- 已用 v1.1.2 的 12gb 镜像重新跑过 `patch_uefi_16gb.py`，产物与原 16GB 镜像哈希一致
+
+## 2026-12-06 · 初始版本（基于 v1.1.0）
+
+- Windows 11 ARM64 全流程（环境、分区、payload、刷写、引导链、救砖）
+- 16 GB 静态内存映射的源码补丁与二进制补丁
+- 实测设备：小米平板 6S Pro 12.4 / 16 GB / 1 TB / HyperOS OS4.0.2.0

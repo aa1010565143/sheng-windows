@@ -43,6 +43,9 @@ ESP：Windows Boot Manager（bcdboot 重建）
 开机 → UEFI → 菜单（5 s 倒计时，默认 Windows）→ Windows 11 Pro ARM64。
 选 HyperOS → UEFI 改写 A/B 槽标志 → 冷重启进 `boot_b` 的原厂 HyperOS。
 
+> 上游 v1.1.2 的 UEFI 镜像与 v1.1.0 字节相同（7ddf35d3…），本仓库合并的 16 GB 镜像在两个版本上完全一致：
+> `sha256 4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c`。
+
 ---
 
 ## 目录
@@ -62,6 +65,7 @@ patches/    16GB 内存映射的源码补丁（UEFI-sheng / 安装器）
 5. [docs/05-boot-chain.md](docs/05-boot-chain.md) — 把 UEFI 写进 `boot_a`，双系统菜单
 6. [docs/06-16gb-uefi.md](docs/06-16gb-uefi.md) — 16GB 静态映射 + 合并进 v1.1.0
 7. [docs/07-troubleshooting.md](docs/07-troubleshooting.md) — 0xc0000185、蓝屏、密码、A/B 槽
+8. [docs/08-driver-update.md](docs/08-driver-update.md) — 只更新驱动（pnputil / 离线 DISM）
 
 ---
 
@@ -104,6 +108,7 @@ fastboot boot UEFI-sheng-16gb.img        # 进 WinPE 自动安装
 | 首次登录提示密码已过期 | unattend 里空密码 | `Shift×5` → SYSTEM cmd → `net user sheng 123456` |
 | Windows 只认到 ~10.9 GB | 用了官方 12 GB 静态映射 | 用 16 GB 合并镜像，或等上游动态 SMEM 402 |
 | 选 HyperOS 后回不到 Windows | A/B 槽被切到 B，ABL 只认 `boot_b` | `fastboot --set-active=a`，或重刷 `boot_a` |
+| 接了磁吸键盘开机后，插充电器不充电 | v1.1.2 之前的 QcomAudio / NanosicKeyboard 驱动问题 | 更新到 v1.1.2 驱动，见 [08](docs/08-driver-update.md) |
 
 ---
 

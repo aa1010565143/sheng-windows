@@ -94,3 +94,19 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | ≈8 GB | 走了 8 GB 兜底 |
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
+
+## 5. 版本对照（v1.0.2 / v1.1.0 / v1.1.2）
+
+| 上游版本 | `dist/UEFI-sheng-12gb.img` sha256 | 说明 |
+|---|---|---|
+| v1.0.2 | `587407f6d16c30851a5399201a575bbdc1953ad94d9e8f70bb323d5020797813` | 旧版，WinPE 会因 `0xc0000185` 起不来 |
+| v1.1.0 | `7ddf35d3ace9731f24e607a497e72b115541e6be907b2c5a6281ae5fb128ab62` | 修复 ScsiDiskDxe 分片、SMEM 402 |
+| v1.1.2 | `7ddf35d3…`（与 v1.1.0 **完全相同**） | 只更新驱动（QcomAudio / NanosicKeyboard），UEFI 未变 |
+
+因此本仓库合并出来的 16GB 镜像在 v1.1.0 和 v1.1.2 上逐字节相同：
+
+```
+sha256 4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c
+size   790528
+高区   0x8C0000000 + 0x340000000 -> 0xC00000000
+```
