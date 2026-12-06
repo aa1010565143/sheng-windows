@@ -97,6 +97,9 @@ fastboot continue                            # 这次应该 OKAY
 `vendor_boot` 96 MiB，`dtbo` 24 MiB，`imagefv` 48 MiB）。`gpt_both4.bin` 是 11 扇区、96 项、4K LBA。
 
 > 实测：刷完 `partition:4` 后 `fastboot continue` 立刻从 `Device Error` 变成 `OKAY`，设备恢复启动。
+> 本机**两次复现**：都是通过 Sharky 菜单选 HyperOS（UEFI 跨 LUN 切槽属性和 CRC）后发生的。
+> **结论：在这台设备（HyperOS 4、LUN4 96 个分区项）上，不要用菜单的 HyperOS 入口；
+> 需要安卓时用 `fastboot --set-active=a`，需要 Windows 时 `fastboot boot UEFI-*.img`。**
 > 代价是 slot 属性被重置、boot_b 里的内核需要另行恢复（我们当时为了排查刷了 OS3 的 `boot.img`）。
 ## A/B 槽相关
 
