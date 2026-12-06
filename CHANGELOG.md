@@ -3,6 +3,17 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · 确认上游 A/B 槽修复（v1.1.16）
+
+- 上游 `UEFI-sheng` commit `10996c3c`：1:1 Qualcomm ABL / bootctrl A/B 切槽
+  （交换 `PartitionTypeGUID` + 更新 UFS `bBootLunEn`），修 HyperOS fastboot 循环
+- `c93908c5`：切槽时识别 Android boot header v0–v2（triple-boot slot_b）
+- 实测（v1.1.16 16GB 镜像）：
+  - Sharky 菜单选 HyperOS → 安卓正常启动（slot a，`boot_completed=1`）
+  - 再 `fastboot --set-active=b` → 重启回到 Sharky 菜单 → Windows 正常
+  - LUN4 GPT 未再损坏（此前旧版 UEFI 两次写坏）
+- 结论：`docs/07` 里"不要用菜单 HyperOS"的警告对 v1.1.16 及以后**不再适用**；
+  GPT 备份与恢复步骤保留作为保险
 ## 2026-12-07 · 实机验证通过
 
 - 设备：sheng / 16 GB / 1 TB / HyperOS OS4.0.2.0.XPYCNXM

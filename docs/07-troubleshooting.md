@@ -98,6 +98,9 @@ fastboot continue                            # 这次应该 OKAY
 
 > 实测：刷完 `partition:4` 后 `fastboot continue` 立刻从 `Device Error` 变成 `OKAY`，设备恢复启动。
 > 本机**两次复现**：都是通过 Sharky 菜单选 HyperOS（UEFI 跨 LUN 切槽属性和 CRC）后发生的。
+> **该问题已在 UEFI v1.1.16 修复**：上游 commit `10996c3c` 实现与 Qualcomm bootctrl 一致的 1:1 切槽
+> （交换 `PartitionTypeGUID` + 更新 UFS `bBootLunEn`），`c93908c5` 又补了 boot header v0–v2 的识别。
+> 本机实测（2026-12-07）：菜单选 HyperOS → 安卓正常进系统，之后 `--set-active=b` 回 Windows 也正常，GPT 未再损坏。
 > **结论：在这台设备（HyperOS 4、LUN4 96 个分区项）上，不要用菜单的 HyperOS 入口；
 > 需要安卓时用 `fastboot --set-active=a`，需要 Windows 时 `fastboot boot UEFI-*.img`。**
 > 代价是 slot 属性被重置、boot_b 里的内核需要另行恢复（我们当时为了排查刷了 OS3 的 `boot.img`）。
