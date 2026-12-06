@@ -3,6 +3,23 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · 同步上游 v1.1.16
+
+**上游变化（v1.1.16）**
+
+- **屏幕自动旋转**：`QcomAudio v2.3.3.0` 通过 ADSP FastRPC `sensorspd` 订阅 QSH `icm4x6xx` 加速度计，
+  `QcomSensors v2.2.5.0` 输出 HUTRR39b HID 3D 加速度计给 Windows 的 `SensorsHidClassDriver` /
+  `Simple Device Orientation Sensor`（同时保留光感、Hall、指纹中断）
+- Adreno740 x86 包一致性：`vulkan_freedreno_x86.dll` / `adreno740_ogl_x86.dll` 与 `dist/umd_x86` 同步并重签 `Adreno740.cat`
+- 累计包含 v1.1.11–v1.1.15：USB3 外置盘、全双工音频崩溃、Chromium GPU 光栅化、WCN7850 空闲/重连修复、Adreno 主line 对齐
+- **UEFI 再次更新**：`UEFI-sheng-12gb.img` → `12b5e477…`
+
+**本仓库**
+
+- 16 GB 合并镜像基于 v1.1.16 重建：
+  `sha256 c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9`（794624 字节）
+- `docs/06`、`docs/08` 版本表补 v1.1.16 行
+- 升级方式：官方 `install.bat --update-drivers`（Windows）或 `./installer/install.sh --update-drivers`
 ## 2026-12-06 · 事故记录：LUN4 GPT 被写坏导致双槽全挂
 
 刷 v1.1.10 UEFI 到 `boot_a` 后，设备进入"任何 boot 都报 `Device Error`、两个槽都起不来"的状态。

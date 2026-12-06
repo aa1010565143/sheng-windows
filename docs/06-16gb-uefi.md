@@ -103,6 +103,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | v1.1.0 | `7ddf35d3ace9731f24e607a497e72b115541e6be907b2c5a6281ae5fb128ab62` | 修复 ScsiDiskDxe 分片、SMEM 402 |
 | v1.1.2 | `7ddf35d3…`（与 v1.1.0 **完全相同**） | 只更新驱动（QcomAudio / NanosicKeyboard），UEFI 未变 |
 | v1.1.10 | `d00a49aaf9fe54d2b2d532411e68dd62f7d702046268e6ca882d51b56fc292fc` | UEFI 再次更新（含 16 GB 内存空洞、boot header v0–v2 修复）；另修 WCN7850 Wi-Fi `0x14B` |
+| v1.1.16 | `12b5e47720ba26eb12298c617e34ea50e410db742291a18451a1d700d52c9c6e` | 屏幕自动旋转传感器（QcomAudio/QcomSensors）+ Adreno740 UMD 同步；UEFI 再次更新 |
 
 对应合并后的 16 GB 镜像：
 
@@ -110,6 +111,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 |---|---|
 | v1.1.0 / v1.1.2 | `4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c` |
 | v1.1.10 | `6d647f9e67c51b061b7e38b848e3f8096bbf3d253c64411ff2afdd677e793ecf` |
+| v1.1.16 | `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9` |
 
 两者都满足：FD 内只差 1 字节（`0xFF8C`，`0x02 → 0x03`）、`sheng.dtb` 140142 字节未变、文件 790528 字节。
 
