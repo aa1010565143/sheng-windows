@@ -3,6 +3,14 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · kShimC 方案实机验证通过
+
+- 刷入 `boot_a_android_windows.img`（`ecefb2b9…`）后：
+  - 菜单：`Android` + `Windows` 两项 ✅
+  - Android / Windows 均能正常启动 ✅
+  - Windows 内存仍 **≈15 GB**（16 GB 机型动态识别生效）✅
+- 结论：日常双系统可完全用 kShimC 菜单，**不再需要 fastboot 切槽**；
+  Sharky UEFI 保留在 `boot_b` 作为回退入口
 ## 2026-12-07 · 收录 kShimC 多启动菜单改造
 
 - 新增 [docs/12](docs/12-kshimc-menu.md)：把 kShimC 菜单改成 Android + Windows，

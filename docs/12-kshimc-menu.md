@@ -330,6 +330,17 @@ fastboot flash boot_a <官方 OS4 的 boot.img>
 
 ---
 
+## 9. 实机验证（2026-12-07）
+
+| 项目 | 结果 |
+|---|---|
+| 菜单内容 | ✅ `Android` + `Windows` 两项，无 HyperOS |
+| Android 启动 | ✅ 选中后正常进 HyperOS（原厂内核） |
+| Windows 启动 | ✅ 选中后跳转 UEFI 载荷直接进 Windows（Sharky 菜单已跳过） |
+| 内存 | ✅ 任务管理器仍显示 **≈15 GB**（16 GB 机型，SMEM 动态识别生效） |
+
+结论：kShimC 方案在 16 GB / OS4.0.2.0 的 sheng 上可用，且**不需要再 fastboot 切槽**。
+日常双系统用 kShimC 菜单即可；Sharky UEFI 留在 `boot_b` 作为回退入口（`fastboot --set-active=b`）。
 ## 9. 许可证与上游建议
 
 - kShimC 源码：GPL-3.0；UEFI-sheng：AGPL-3.0
