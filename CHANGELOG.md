@@ -3,6 +3,13 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · 收录 kShimC 多启动菜单改造
+
+- 新增 [docs/12](docs/12-kshimc-menu.md)：把 kShimC 菜单改成 Android + Windows，
+  UEFI 侧跳过 Sharky 菜单（`patches/0003-uefi-skip-sharky-menu.diff`）
+- 记录 kShimC manifest 结构、`FreeExec + COPY` 到 `0xFFC00000` 的 UEFI 交接方式、
+  WSL1 + codeload + 子模块锁定 SHA 的完整复现路径，以及 8 个踩坑点
+- 产物：`boot_a_android_windows.img`（53.01 MiB，`ecefb2b9…`）
 ## 2026-12-07 · 确认上游 A/B 槽修复（v1.1.16）
 
 - 上游 `UEFI-sheng` commit `10996c3c`：1:1 Qualcomm ABL / bootctrl A/B 切槽
