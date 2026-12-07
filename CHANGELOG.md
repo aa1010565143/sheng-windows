@@ -3,6 +3,14 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · docs/11 增加「只更新驱动 / 同时更新 UEFI」分支判断
+
+- 先比 `dist/*.img` 的 sha256：全 `SAME` → 只更新驱动；有 `CHANGED` → 看当前菜单方案
+- 三种情况对应三条命令：
+  - UEFI 未变 → `--flash-uefi no`（只临时引导 WinPE）
+  - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
+  - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
+- 附哈希对比脚本和"看开机菜单判断方案"的识别方法
 ## 2026-12-07 · 同步上游 v1.1.17
 
 **上游变化**
