@@ -20,6 +20,7 @@
 - 16 GB 合并镜像无需重建，继续用 `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9`
 - `docs/08` 版本表补 v1.1.17 行；`docs/06` 注明 UEFI 未变
 - 升级方式：`install.bat --update-drivers`（桌面 `SharkyWoA-sheng` 换成 v1.1.17 解压包）
+- 实机验证（2026-12-07）：`install.bat --update-drivers --flash-uefi no` 刷入后，Adreno740 **2.15.0.0**、四向旋转正常、Wi-Fi 正常
 ## 2026-12-07 · kShimC 方案实机验证通过
 
 - 刷入 `boot_a_android_windows.img`（`ecefb2b9…`）后：
