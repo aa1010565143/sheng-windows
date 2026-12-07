@@ -1,5 +1,12 @@
 # 05 · 把 UEFI 写进 boot 链（双系统菜单）
 
+> 双系统菜单有两条路线，**本篇讲 Sharky A/B**：
+> - 需要"开机直接选 Android / Windows、不用电脑切槽" → 用 [12](12-kshimc-menu.md) 的 kShimC 方案
+> - 想保持上游原生 Sharky 菜单 + A/B 切槽 → 本篇
+>
+> 两者可共存：kShimC 放 `boot_a`，Sharky UEFI 放 `boot_b` 当回退入口。
+
+
 ## 原理
 
 这套 UEFI 是设计成**放在 `boot_a` 里**的：

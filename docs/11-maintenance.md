@@ -48,6 +48,16 @@ python scripts\verify_uefi.py `
 
 期望：`fd differing bytes: 1 ['0xff8c']`、`dtb preserved: True`、`高区 -> 0xC00000000`。
 
+## 2b. （可选）需要 kShimC 菜单时，重建 kShimC 镜像
+
+如果日常用的是 kShimC 菜单（[12](12-kshimc-menu.md)），每次上游更新 UEFI 后要重打一次：
+
+1. 用新 UEFI 解出 FD（`zlib.decompressobj` + `BootShim`）
+2. 按 `docs/12` 第 3 节的补丁跳过 Sharky 菜单（或等上游合并 `0003`）
+3. `10_make_payload.sh` 拼 payload → `11_repack2.py` 重打 53 MiB 的 `boot_a` 镜像
+4. `fastboot flash boot_a boot_a_android_windows.img`
+
+> 如果上游接受了 `docs/13` 的提议，这一步可以简化为直接用官方 Windows-only 构建。
 ## 3. 跑官方安装器升级驱动 + UEFI
 
 平板进 fastboot（关机 → 音量减+电源），然后：
