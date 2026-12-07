@@ -135,6 +135,13 @@ powershell -ExecutionPolicy Bypass -File C:\sheng-work\push_repo.ps1
 
 提交后立刻 **revoke** token。
 
+> **本机网络限制**：`github.com` 的 HTTPS/git 被墙（连接超时），`git clone/push` 走不通；
+> `api.github.com`、`codeload.github.com`、`objects.githubusercontent.com` 可达。
+> 所以提交一律走 API（`push_repo.ps1` 推 sheng-windows，`push_fork.ps1` 推 fork），
+> 只依赖 `api.github.com`。
+> PortableGit 2.56.1 已装在 `C:\sheng-work\git`（用户 PATH），仅用于本地 git 操作和让 `gh` 正常工作；
+> `ssh.github.com:443` 可达但没有 SSH key，需要的话再加。
+
 ## 5. 验证
 
 | 项 | 方法 |
