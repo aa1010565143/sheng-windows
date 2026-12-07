@@ -77,6 +77,7 @@ dism /English /Image:W:\ /ScratchDir:W:\WinSheng\PeScratch ^
 | v1.1.2 | `7ddf35d3…`（相同） | QcomAudio + NanosicKeyboard 驱动更新：磁吸键盘开机时插充电器不充电 |
 | v1.1.10 | `d00a49aa…` | WCN7850 Wi-Fi `0x14B` 蓝屏修复（`RecoveryPolicy=4`、`pci.sys` GUID PM、36-bit DMA）、Adreno740/触摸/相机/传感器驱动更新、新增 `WinShengUefiFlash.exe` 与官方 `install.bat` |
 | v1.1.16 | `12b5e477…` | 屏幕自动旋转（QcomAudio v2.3.3.0 + QcomSensors v2.2.5.0 的 QSH 加速度计）、Adreno740 x86 UMD 同步、QcomUsb 更新 |
+| v1.1.17 | `12b5e477…` | **Adreno740.sys v2.15.0.0**：WDDM 2.7 `SupportSmoothRotation` + 四向 `RotationSupport`（3048×2032@120Hz 零拷贝 MDP9 直翻），修复设置里"显示方向"灰掉；**WCN7850 `0x1000007E` 蓝屏修复**（`EnableSecondaryStation=0`） |
 
 本仓库的 16GB 合并镜像：
 v1.1.0 / v1.1.2 → `4918fd74…`，v1.1.10 → `6d647f9e…`。

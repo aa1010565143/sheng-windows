@@ -3,6 +3,23 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-07 · 同步上游 v1.1.17
+
+**上游变化**
+
+- **Adreno740.sys v2.15.0.0**：开启 WDDM 2.7 `SupportSmoothRotation`，补齐四向 `RotationSupport`
+  （`Identity` / `Rotate90` / `Rotate180` / `Rotate270` + `Offset0`），120 Hz MDP9 零拷贝直翻路径
+  上做 DWM 预旋转，修复 Windows 设置里"显示方向"灰掉、以及物理旋转屏幕不跟随的问题
+- **WCN7850 `0x1000007E` 蓝屏修复**：根因是 `EnableSecondaryStation=1` 创建 Secondary STA 后
+  空闲 VDEV teardown 把 `[Port+0x40]` 清空，后续手动扫描触发空指针；`FixWcn7850PciePm.ps1`
+  增加 `EnableSecondaryStation=0`
+- **UEFI 未变**：`UEFI-sheng-12gb.img` 仍为 `12b5e47720ba26eb12298c617e34ea50e410db742291a18451a1d700d52c9c6e`
+
+**本仓库**
+
+- 16 GB 合并镜像无需重建，继续用 `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9`
+- `docs/08` 版本表补 v1.1.17 行；`docs/06` 注明 UEFI 未变
+- 升级方式：`install.bat --update-drivers`（桌面 `SharkyWoA-sheng` 换成 v1.1.17 解压包）
 ## 2026-12-07 · kShimC 方案实机验证通过
 
 - 刷入 `boot_a_android_windows.img`（`ecefb2b9…`）后：
