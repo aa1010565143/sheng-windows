@@ -11,6 +11,31 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-08 · 同步上游 v1.4.0
+
+**上游变化（v1.2.3 → v1.4.0）**
+
+- **SM8550Perf v2.2.2.0（`SM8550Kit beffc49` + `SM8550Perf 452591c`）**：新增
+  `sm8550_gic_msi_heal_stuck()`，在 25 ms 守护循环里监控 PCIe0 MSI SPI（`SPI 800..815`），
+  检出 `en=1, pend=1, act=0` 卡死即清挂起、重路由 CPU 0、重注入边沿 —— 根治 Wi-Fi 高负载
+  断流（约 25% 队列静默）与 MHI 看门狗硬重启（4.88 GB 五阶段压测 0 断连）
+- **NanosicKeyboard v2.6.3.0**：重构为 WDM 总线驱动，枚举 `NANO8030\HIDKBD\0` 与
+  `NANO8030\SLATE\0`（`PNP0C60`），`ConvertibilityEnabled=1` → 原生 Windows 平板模式、
+  磁吸键盘取下/背折时自动弹触控键盘
+- **NovatekTouch v2.4.4.0**：修高频拖动时 `last_spi_irq`/GPIO25 看门狗误判导致的短暂断触
+- **Adreno740 v2.17.2.0**（PR #12/#4/#5）：DP 冗余 HPD、GIC-600 SPI 300 双次 pending 自愈、
+  `TELM` 不阻塞 `EngThread`、`VS_VERSION_INFO`；**Mesa Turnip** 修 Win32 WSI 多缓冲轮转 +
+  transfer-only BGRA8 线性共享交换链零 Blit 快路径；**VKD3D** 日志受 `ADRENO_D3D12_LOG_FILE` 控制
+- 全量自研驱动日志静默 + 64 KB 硬上限
+- **UEFI 未变**：`UEFI-sheng-12gb.img` 仍为 `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3`
+
+**本仓库**
+
+- 16 GB 合并镜像与 kShimC 镜像**都无需重建**（UEFI 字节相同）：
+  - `UEFI-sheng-16gb-v1.2.3.img` `78b68345…`
+  - `boot_a_android_windows.img` `08d159e3…`
+- 升级只需驱动：`install.bat --update-drivers --flash-uefi no`（docs/11 §3.1）
+- `README`、`docs/00`、`docs/06`、`docs/08` 版本表更新
 ## 2026-12-08 · 同步上游 v1.2.3
 
 **上游变化（v1.1.17 → v1.2.3，含 v1.2.0~v1.2.2）**

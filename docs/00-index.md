@@ -85,7 +85,7 @@
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | **v1.2.3**（硬解 B 帧 / 触控 GIC_SPI 357 / GPU 抢占） |
+| 上游基线 | **v1.4.0**（Wi-Fi GIC-600 MSI 自愈 / 平板模式 / 触控拖动） |
 | 官方 12 GB UEFI | `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3` |
 | 本仓库 16 GB 合并 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B） |
 | kShimC 最终镜像 | `ecefb2b94522890bd4fd12f58ad63be12001e97071d3f3f607de22c79181c6e0`（53.01 MiB） |
