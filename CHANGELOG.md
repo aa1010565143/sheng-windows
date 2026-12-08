@@ -11,6 +11,30 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-08 · 同步上游 v1.2.3
+
+**上游变化（v1.1.17 → v1.2.3，含 v1.2.0~v1.2.2）**
+
+- **QcomIris.sys v2.5.0.0**：`IOCTL_IRIS_OPEN_SESSION` 接入 `WIN_IRIS_OPEN_FLAG_DECODE_ORDER`，
+  向 Iris v3 固件下发 `HFI_PROP_DECODE_ORDER_OUTPUT = 1`（B 帧不囤积）+ `IRIS_DECODE_FLAG_NONBLOCK`；
+  `adreno740_d3d11umd` 保持 6 个 D3D11VA 硬解 Profile，新增 32 槽 DPB 回写与时间戳匹配
+- **NovatekTouch.sys v2.4.1.0**：修 `GIC_SPI 357`（GSIV 389）ISR 恒返 `FALSE` 被 Windows ARM64 HAL
+  永久屏蔽的问题；新增 `irq_seq`/`SE_IRQ_EN` 屏蔽/看门狗自愈，异常时降级 `sleep+poll`
+- **Adreno740.sys v2.16.5.0**：`IB1` 循环后补 `CP_THREAD_CONTROL(SYNC|BOTH)`，避免 `BV` 线程漏收
+  `IB1LIST_END` 卡死触发 500 ms 复位闪屏；`IFPC` 门控与空闲环 `STOP=1` 踢醒
+- **Turnip `vulkan_freedreno`**：`tu_cmd_render()` 前补 `iview->image && iview->image->mem` 空指针保护，
+  修 `Explorer.EXE 0xc0000005` 崩溃黑屏
+- **UEFI 更新**：`UEFI-sheng-12gb.img` → `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3`；
+  对应 UEFI-sheng commit `a3d237c2`（ACPI 暴露 `spi4@0xa90000` 的 `GIC_SPI 357`）—— 触控修复依赖这条
+- 驱动更新后**自动重启**（沿用 v1.2.2 的 `generate_payload.py`/`WinShengInit.ps1`）
+
+**本仓库**
+
+- 16 GB 合并镜像重建：`UEFI-sheng-16gb-v1.2.3.img`
+  `sha256 78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B）
+- `README`、`docs/00`、`docs/06`、`docs/08` 版本表更新
+- ⚠️ 当前设备 `boot_a` 是 kShimC 镜像（内嵌 v1.1.x 的 UEFI），**触控修复依赖新 UEFI** →
+  要用上 v1.2.3 的触控/GPU 修复需要重建 kShimC（把新 FD 打进 payload），见 `docs/12` 与 `docs/11` §2b
 ## 2026-12-07 · 同步上游 v1.1.17
 
 **上游变化**

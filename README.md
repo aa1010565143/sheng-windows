@@ -60,9 +60,9 @@ Windows 任务管理器显示 **≈15 GB**（16 GB 静态表/动态识别生效�
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | **v1.1.16**（屏幕自动旋转） |
-| 官方 12 GB UEFI | `12b5e47720ba26eb12298c617e34ea50e410db742291a18451a1d700d52c9c6e` |
-| 本仓库 16 GB 合并 | `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9`（794,624 B） |
+| 上游基线 | **v1.2.3**（硬解 B 帧 / 触控 GIC_SPI 357 / GPU 抢占） |
+| 官方 12 GB UEFI | `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3` |
+| 本仓库 16 GB 合并 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B） |
 | kShimC 最终镜像 | `ecefb2b94522890bd4fd12f58ad63be12001e97071d3f3f607de22c79181c6e0`（53.01 MiB） |
 
 ---

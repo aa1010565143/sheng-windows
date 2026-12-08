@@ -95,7 +95,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
 
-> v1.1.17 的 UEFI 与 v1.1.16 字节相同（`12b5e477…`），16 GB 合并镜像继续用 `c625ed2f…`。
+> v1.2.3 起 UEFI 再次更新（`11dedeff…`），16 GB 合并镜像重建为 `78b68345…`。
 > 2026-12-07 实测：v1.1.16 UEFI + 16GB 合并镜像，Windows 任务管理器显示 **≈15 GB**；
 > 官方 `install.bat --update-drivers` 升级后屏幕自动旋转生效。
 
@@ -108,6 +108,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | v1.1.2 | `7ddf35d3…`（与 v1.1.0 **完全相同**） | 只更新驱动（QcomAudio / NanosicKeyboard），UEFI 未变 |
 | v1.1.10 | `d00a49aaf9fe54d2b2d532411e68dd62f7d702046268e6ca882d51b56fc292fc` | UEFI 再次更新（含 16 GB 内存空洞、boot header v0–v2 修复）；另修 WCN7850 Wi-Fi `0x14B` |
 | v1.1.16 | `12b5e47720ba26eb12298c617e34ea50e410db742291a18451a1d700d52c9c6e` | 屏幕自动旋转传感器（QcomAudio/QcomSensors）+ Adreno740 UMD 同步；UEFI 再次更新 |
+| v1.2.3 | `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3` | UEFI 新增 ACPI `spi4@0xa90000` GIC_SPI 357（触控中断）；Adreno740/QcomIris/NovatekTouch 更新 |
 
 对应合并后的 16 GB 镜像：
 
@@ -116,6 +117,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | v1.1.0 / v1.1.2 | `4918fd7418bec71ee6c88930fcb30a3eafe6742c3d5fb78007977cac41e9266c` |
 | v1.1.10 | `6d647f9e67c51b061b7e38b848e3f8096bbf3d253c64411ff2afdd677e793ecf` |
 | v1.1.16 | `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9` |
+| v1.2.3 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc` |
 
 两者都满足：FD 内只差 1 字节（`0xFF8C`，`0x02 → 0x03`）、`sheng.dtb` 140142 字节未变、文件 790528 字节。
 
