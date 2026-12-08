@@ -34,6 +34,7 @@
   `sha256 78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B）
 - `README`、`docs/00`、`docs/06`、`docs/08` 版本表更新
 - kShimC 镜像用 v1.2.3 UEFI 重建（含新 ACPI `GIC_SPI 357`）：`boot_a_android_windows.img` → `08d159e30574b020b2eb41f069cd8d6a946bdc60456f22aeb4f3a341f128cd50`
+- 实机验证（2026-12-08）：`install.bat --update-drivers --flash-uefi no` 刷入后，**Adreno740 2.16.5.0**、**NovatekTouch 2.4.1.0** 生效；kShimC 菜单正常
 - ⚠️ 当前设备 `boot_a` 是 kShimC 镜像（内嵌 v1.1.x 的 UEFI），**触控修复依赖新 UEFI** →
   要用上 v1.2.3 的触控/GPU 修复需要重建 kShimC（把新 FD 打进 payload），见 `docs/12` 与 `docs/11` §2b
 ## 2026-12-07 · 同步上游 v1.1.17
