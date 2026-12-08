@@ -341,6 +341,25 @@ fastboot flash boot_a <官方 OS4 的 boot.img>
 
 结论：kShimC 方案在 16 GB / OS4.0.2.0 的 sheng 上可用，且**不需要再 fastboot 切槽**。
 日常双系统用 kShimC 菜单即可；Sharky UEFI 留在 `boot_b` 作为回退入口（`fastboot --set-active=b`）。
+## 9.1 v1.2.3 重建记录（2026-12-08）
+
+上游 v1.2.3 的 UEFI 更新（commit `a3d237c2`，ACPI 暴露 `spi4@0xa90000` 的 `GIC_SPI 357`）是
+**NovatekTouch v2.4.1.0 触控修复的前提**。因为 kShimC 内嵌的是旧 FD，必须重打一次：
+
+1. 从 `SharkyWoA/UEFI-sheng`（main）取新 `AcpiTables/SSDT_Sheng.asl`（新增 `0x00000185` 中断描述）
+2. WSL1 里 `iasl` 编译 → `ci_patch.py` 集成（含跳过 Sharky 菜单的补丁）
+3. `build_uefi.py -d sheng -r DEBUG` → `SILICIUM_UEFI.fd` 3,145,728 B
+4. `BootShim.bin(192) + FD` = 3,145,920 B
+5. `11_repack2.py` 重打 → **55,582,720 B**
+
+新镜像：
+
+```
+boot_a_android_windows.img  sha256 08d159e30574b020b2eb41f069cd8d6a946bdc60456f22aeb4f3a341f128cd50
+```
+
+> 编译环境：WSL1 Ubuntu-24.04（`/root/build/uefi-src`），`CLANGPDB_AARCH64_PREFIX=aarch64-linux-gnu-`，
+> 增量构建约 11 秒。
 ## 9. 许可证与上游建议
 
 - kShimC 源码：GPL-3.0；UEFI-sheng：AGPL-3.0
