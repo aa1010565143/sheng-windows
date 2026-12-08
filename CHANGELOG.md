@@ -35,6 +35,7 @@
   - `UEFI-sheng-16gb-v1.2.3.img` `78b68345…`
   - `boot_a_android_windows.img` `08d159e3…`
 - 升级只需驱动：`install.bat --update-drivers --flash-uefi no`（docs/11 §3.1）
+- 实机验证（2026-12-08）：SM8550Perf **2.2.2.0** + Wi-Fi 稳定、**平板模式自动触控键盘**、**触控拖动不断触**、Adreno/Novatek/Nanosic 版本均已更新
 - `README`、`docs/00`、`docs/06`、`docs/08` 版本表更新
 ## 2026-12-08 · 同步上游 v1.2.3
 
