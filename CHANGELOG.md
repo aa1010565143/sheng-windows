@@ -36,6 +36,7 @@ boot_dualboot_16gb.img   49,827,840 B  sha256 5fc73a63327fec801a81ca21de0ce584e7
 - 16 GB：`SILICIUM_UEFI_12GB.fd` 的 `DRAM bank 1 high` 改 `0x240000000 → 0x340000000`
 - 单槽双系统镜像：原厂 gzip kernel 解开（46,676,480 B）→ 未压缩 boot v4 → `patch_dualboot.py patch`
 - **kShimC 方案从此可退役**：官方 dualboot 由上游维护，升级不再需要重编 UEFI
+- 实机验证（2026-12-09）：Sharky 菜单 → **HyperOS** 同槽握手进安卓（`boot_completed=1`）、→ **Windows** 正常；Adreno 驱动已更新、120 Hz 显示无白条闪烁
 ## 2026-12-09 · 事故记录：关闭 testsigning 导致无法启动
 
 - 现象：`bcdedit /set testsigning off` 后 Windows 启动失败（驱动为测试签名，内核拒绝加载）
