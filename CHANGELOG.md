@@ -11,6 +11,31 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-09 · 同步上游 v1.6.0（含 v1.5.3）
+
+**上游变化**
+
+- **v1.5.3**：Adreno740-D3D11-DXVK UMA 内存池修复 —— 分块上限收到 32 MiB device / 16 MiB mapped，
+  起始 2 MiB，释放即回缩；`IDXGIDevice3::Trim()` + `pfnTrimResidencySet`；桌面稳态 GPU BO
+  从 2,323 MB 降到 652–794 MB（-66%~-71%），120 Hz 稳帧
+- **v1.6.0**：**DPU 9.0 硬件 4 层 MPO3 + Dual-LM Source Split + 硬件 iFlip**（`MaxOverlayPlanes=4`,
+  `FlipIndependent=1`），严格 `(CTL_FLUSH & active_flush_mask)==0` Latch 判据 + `PROG_FETCH` 窗口保护，
+  根治 120 Hz 白色横条闪烁与 VBlank 误判；KMD `2.17.x` + Mesa Turnip 零 Blit 快路径
+- **官方 Single-Slot Multi-OS Dualboot**：`dist/BootShim.Dualboot.bin` + `SILICIUM_UEFI*.fd` +
+  `installer/patch_dualboot.py`（`inspect`/`patch`/`unpatch`），安装器 `--flash-uefi dualboot`；
+  单槽内 Sharky 菜单支持 Windows / HyperOS（SDAM2 one-shot 同槽冷复位握手）/ Linux EFI / Fastboot
+- **UEFI 更新**：`UEFI-sheng-12gb.img` → `05d30365ca23b0a2d83e49d9135896a491b9340a3964724c5246dbb06ab08892`
+
+**本仓库产物**
+
+```
+SILICIUM_UEFI_16GB.fd     3,145,728 B  sha256 21ade8b6a7d7d0048ffb3048262f0eb842d7325dd2dd1cbebd238d02f36542e2
+boot_dualboot_16gb.img   49,827,840 B  sha256 5fc73a63327fec801a81ca21de0ce584e7c0cae8d3167ad18eac1da2b34cf235
+```
+
+- 16 GB：`SILICIUM_UEFI_12GB.fd` 的 `DRAM bank 1 high` 改 `0x240000000 → 0x340000000`
+- 单槽双系统镜像：原厂 gzip kernel 解开（46,676,480 B）→ 未压缩 boot v4 → `patch_dualboot.py patch`
+- **kShimC 方案从此可退役**：官方 dualboot 由上游维护，升级不再需要重编 UEFI
 ## 2026-12-09 · 事故记录：关闭 testsigning 导致无法启动
 
 - 现象：`bcdedit /set testsigning off` 后 Windows 启动失败（驱动为测试签名，内核拒绝加载）

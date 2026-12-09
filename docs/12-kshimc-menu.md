@@ -330,6 +330,36 @@ fastboot flash boot_a <官方 OS4 的 boot.img>
 
 ---
 
+## 8.5 v1.6.0 起：官方 Single-Slot Multi-OS Dualboot（不再需要 kShimC）
+
+v1.6.0 上游内置了与 kShimC 等价、但**官方维护**的单槽多系统方案：
+
+- `dist/BootShim.Dualboot.bin`（512 B，`EDK2-MSM` 签名）+ `dist/SILICIUM_UEFI*.fd`
+- `installer/patch_dualboot.py`：`inspect` / `patch` / `unpatch`
+- 安装器参数 `--flash-uefi dualboot`，WinPE 里用 `WinShengUefiFlash.exe --dualboot` 原地迁移
+
+**原理**：把活跃 `boot_<slot>` 的 kernel 换成 `BootShim.Dualboot` + UEFI FD + 原厂内核（对齐保存），
+Sharky 菜单直接出现在**同一个槽**里；选 HyperOS 通过 PMK8550 SDAM2 one-shot 冷复位握手回到原厂内核，
+**不需要 A/B 切槽**。菜单还支持 Linux ARM64 EFI / BLS / `\sharky-boot.cfg` 与 SDAM0 Fastboot。
+
+**手动做法**（本次实测）：
+
+1. 解开原厂 `boot.img` 的 gzip kernel（46,676,480 B，`ARMd` magic 在 +0x38）
+2. 用未压缩 kernel 重建 boot v4 镜像（`ramdisk_size=0`）
+3. 16 GB：把 `SILICIUM_UEFI_12GB.fd` 里 `DRAM bank 1 high` 的 length 从 `0x240000000` 改成 `0x340000000`
+4. `python patch_dualboot.py patch --boot boot_uncompressed.img --shim BootShim.Dualboot.bin --fd SILICIUM_UEFI_16GB.fd --out boot_dualboot.img`
+5. `fastboot flash boot_a boot_dualboot.img`
+
+产物：
+
+```
+SILICIUM_UEFI_16GB.fd     3,145,728 B  sha256 21ade8b6a7d7d0048ffb3048262f0eb842d7325dd2dd1cbebd238d02f36542e2
+boot_dualboot_16gb.img   49,827,840 B  sha256 5fc73a63327fec801a81ca21de0ce584e7c0cae8d3167ad18eac1da2b34cf235
+                         kind=single-slot-dualboot, fd_base=0xA7100000, fd_size=0x300000
+```
+
+> 之后升级只需 `--flash-uefi dualboot`（安装器自动原地更新 shim+FD），
+> 或 `--flash-uefi no` 只更新驱动 —— **不用再重编 kShimC**。
 ## 9. 实机验证（2026-12-07）
 
 | 项目 | 结果 |

@@ -80,6 +80,8 @@ dism /English /Image:W:\ /ScratchDir:W:\WinSheng\PeScratch ^
 | v1.1.17 | `12b5e477…` | **Adreno740.sys v2.15.0.0**：WDDM 2.7 `SupportSmoothRotation` + 四向 `RotationSupport`（3048×2032@120Hz 零拷贝 MDP9 直翻），修复设置里"显示方向"灰掉；**WCN7850 `0x1000007E` 蓝屏修复**（`EnableSecondaryStation=0`） |
 | v1.2.3 | `11dedeff…` | **QcomIris v2.5.0.0** 硬解 B 帧 `DECODE_ORDER`（零软解回退）+ 非阻塞 FIFO；**NovatekTouch v2.4.1.0** 修 `GIC_SPI 357` 中断被 HAL 永久屏蔽；**Adreno740 v2.16.5.0** GPU 抢占死锁（0.5s 闪屏）+ Turnip `iview` 空指针；驱动更新自动重启 |
 | v1.4.0 | `11dedeff…` | **SM8550Perf v2.2.2.0**：GIC-600 MSI SPI 卡死自愈（`sm8550_gic_msi_heal_stuck`，Wi-Fi 高负载断流/硬重启根因）；**NanosicKeyboard v2.6.3.0**：WDM 总线 + `NANO8030\SLATE\0`，原生平板模式/自动触控键盘；**NovatekTouch v2.4.4.0** 拖动断触；**Adreno740 v2.17.2.0** + Mesa 零 Blit 交换链；全量驱动日志 64 KB 上限 |
+| v1.5.3 | `11dedeff…` | **Adreno740-D3D11-DXVK**：UMA 多进程 GPU 内存块膨胀修复（32 MiB device / 16 MiB mapped 分块，-66%~-71% 稳态；`Trim()`/`TrimResidencySet`），120 Hz 桌面/浏览器稳帧 |
+| v1.6.0 | `05d30365…` | **DPU 9.0 四层 MPO3 + Dual-LM Source Split + 硬件 iFlip**（`MaxOverlayPlanes=4`, `FlipIndependent=1`）、根治 120 Hz 白条闪烁与 VBlank Latch 误判；**官方单槽双系统**（BootShim.Dualboot）；Mesa Turnip 零 Blit |
 
 本仓库的 16GB 合并镜像：
 v1.1.0 / v1.1.2 → `4918fd74…`，v1.1.10 → `6d647f9e…`。
