@@ -62,6 +62,36 @@ copy /y C:\Windows\System32\sethc_orig.exe   C:\Windows\System32\sethc.exe
 | `0xc0000017` / `0xc000009a` | 内存/资源不足（内存映射问题） |
 | `INACCESSIBLE_BOOT_DEVICE (0x7B)` | 存储驱动（`storufs.sys` 是 Windows 自带的，一般不会是它） |
 
+## 关掉 testsigning（去掉"测试模式"水印）后系统起不来
+
+**症状**：执行 `bcdedit /set testsigning off`（或用第三方去水印工具）后重启，Windows 卡在启动/蓝屏/自动修复，进不了桌面。
+
+**根因**：这套系统的 Sharky 驱动全部是**测试签名**，`SharkyWoA-sheng` 安装器在 `generate_payload.py` 与
+`WinShengInit.ps1` 里都显式设置了：
+
+```
+bcdedit /set {default} testsigning on
+bcdedit /set {default} nointegritychecks on
+```
+
+关掉 testsigning 后内核拒绝加载测试签名驱动（其中包含启动必需的驱动）→ 启动失败。
+**这不是水印问题，是驱动签名策略问题** —— 水印只是副作用。
+
+**修复**（设备进 fastboot 后重跑安装器的驱动更新流程即可，它会重建 ESP 并恢复签名设置）：
+
+```bat
+install.bat --update-drivers --ram 12 --flash-uefi no --iso <ISO> --non-interactive
+```
+
+WinPE 里做的事（`generate_payload.py` 第 4 步）：
+
+1. 重新格式化 `winesp`（ESP）并从 `C:\WinSheng\esp_backup` 还原，或 `bcdboot` 重建
+2. `testsigning on` / `nointegritychecks on` / `recoveryenabled no` / `bootstatuspolicy ignoreallfailures`
+3. 重启进 Windows
+
+**想隐藏水印又不破坏启动**：不要动 testsigning。水印是桌面绘制层的产物，只能用
+"只改壳层资源"的工具去隐藏（有风险，且每次 Windows 更新可能失效）。
+不建议为了水印去关闭测试签名 —— 代价是整机起不来。
 ## 两个槽都起不来：`fastboot boot` 与 `continue` 全部报 `Device Error`
 
 **症状**

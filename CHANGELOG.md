@@ -11,6 +11,13 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-09 · 事故记录：关闭 testsigning 导致无法启动
+
+- 现象：`bcdedit /set testsigning off` 后 Windows 启动失败（驱动为测试签名，内核拒绝加载）
+- 修复：fastboot 下重跑 `install.bat --update-drivers --flash-uefi no`，WinPE 重建 ESP 并恢复
+  `testsigning on` / `nointegritychecks on`
+- 结论：**不要关闭测试签名**；"测试模式"水印只能在不关闭签名前提下处理（或接受）
+- 细节见 [docs/07](docs/07-troubleshooting.md)
 ## 2026-12-08 · 同步上游 v1.4.0
 
 **上游变化（v1.2.3 → v1.4.0）**
