@@ -11,6 +11,25 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-10 · 同步上游 v1.7.2（含 v1.7.0/v1.7.1）
+
+**上游变化**
+
+- **Adreno740.sys v2.18.1.0**：修外接 DP 随机闪屏/整屏拉伸 —— `DispPresentRects()` 对 Target 0/1
+  统一要求活跃 flip allocation 或 `TOPAZGPU_ALLOC_F_PRIMARY` 主表面（`a740_disp_present_matches_target()`），
+  杜绝 CEF/Edge 小表面污染 DP 扫描输出
+- **NovatekTouch v2.4.7.0**：原生 Windows HID 橡皮擦（`Col05` 增加 `Invert 0x3C` / `Eraser 0x45`，
+  `Col06 Feature 0x0C` 扩展）、`WH_KEYBOARD_LL` 钩子拦截笔侧键 `F13/F14` 连发（OneNote 圈选不再中断）、
+  速度自适应悬浮防抖
+- **NanosicKeyboard**：修平板模式 2 秒回弹锁死
+- **v1.7.1 / v1.7.2 累计**：新增 **WinShengGptGuard** 磁盘过滤驱动（GPT 保护）、`SM8550Perf v2.3.0.0`、
+  14 个自签驱动统一 `CN=WinShengTest2026` 证书
+- **UEFI 未变**：`UEFI-sheng-12gb.img` 仍为 `05d30365…` → 16 GB FD 与单槽 dualboot 镜像无需重建
+
+**本仓库**
+
+- 升级只需驱动：`install.bat --update-drivers --flash-uefi no`（docs/11 §3.1）
+- `README`/`docs/00`/`docs/06`/`docs/08` 版本表更新
 ## 2026-12-09 · 同步上游 v1.6.0（含 v1.5.3）
 
 **上游变化**

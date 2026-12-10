@@ -95,7 +95,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
 
-> v1.6.0 的 UEFI 再次更新（`05d30365…`）；16 GB 用 dist 的 `SILICIUM_UEFI_12GB.fd` 直接改静态表得到 `SILICIUM_UEFI_16GB.fd`（`21ade8b6…`）。
+> v1.6.0 的 UEFI 更新到 `05d30365…`；v1.7.x 的 UEFI 与 v1.6.0 字节相同，`SILICIUM_UEFI_16GB.fd`（`21ade8b6…`）与单槽 dualboot 镜像继续有效。
 > 2026-12-07 实测：v1.1.16 UEFI + 16GB 合并镜像，Windows 任务管理器显示 **≈15 GB**；
 > 官方 `install.bat --update-drivers` 升级后屏幕自动旋转生效。
 

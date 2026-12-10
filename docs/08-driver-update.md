@@ -82,6 +82,8 @@ dism /English /Image:W:\ /ScratchDir:W:\WinSheng\PeScratch ^
 | v1.4.0 | `11dedeff…` | **SM8550Perf v2.2.2.0**：GIC-600 MSI SPI 卡死自愈（`sm8550_gic_msi_heal_stuck`，Wi-Fi 高负载断流/硬重启根因）；**NanosicKeyboard v2.6.3.0**：WDM 总线 + `NANO8030\SLATE\0`，原生平板模式/自动触控键盘；**NovatekTouch v2.4.4.0** 拖动断触；**Adreno740 v2.17.2.0** + Mesa 零 Blit 交换链；全量驱动日志 64 KB 上限 |
 | v1.5.3 | `11dedeff…` | **Adreno740-D3D11-DXVK**：UMA 多进程 GPU 内存块膨胀修复（32 MiB device / 16 MiB mapped 分块，-66%~-71% 稳态；`Trim()`/`TrimResidencySet`），120 Hz 桌面/浏览器稳帧 |
 | v1.6.0 | `05d30365…` | **DPU 9.0 四层 MPO3 + Dual-LM Source Split + 硬件 iFlip**（`MaxOverlayPlanes=4`, `FlipIndependent=1`）、根治 120 Hz 白条闪烁与 VBlank Latch 误判；**官方单槽双系统**（BootShim.Dualboot）；Mesa Turnip 零 Blit |
+| v1.7.1 | `05d30365…` | 新增 **WinShengGptGuard** 磁盘过滤驱动（保护 GPT）+ `SM8550Perf v2.3.0.0`；14 个自签驱动统一 `CN=WinShengTest2026` 签名 |
+| v1.7.2 | `05d30365…` | **Adreno740 v2.18.1.0** 修外接 DP 随机闪屏/拉伸（`a740_disp_present_matches_target()` 双 Target 守卫）；**NovatekTouch v2.4.7.0** 原生 HID 橡皮擦（`Invert 0x3C`/`Eraser 0x45`）+ 悬浮防抖 + 侧键防连发；**NanosicKeyboard** 修平板模式 2 秒回弹 |
 
 本仓库的 16GB 合并镜像：
 v1.1.0 / v1.1.2 → `4918fd74…`，v1.1.10 → `6d647f9e…`。
