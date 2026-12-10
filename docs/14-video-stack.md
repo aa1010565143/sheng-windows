@@ -86,6 +86,37 @@ python3 patches/apply_dxvk_videoprocessor_rotation.py <dxvk-root>
 - **DRM / 受保护内容**：需要 OPM/IoC + QTEE 安全视频通路，社区无法合法实现。
 - **滤波器（去噪/锐化/去隔行）**：可以后续用 shader 补，但绝大多数播放器不用 D3D11VA filter。
 
+## 6.5 本地构建验证（2026-12-10）
+
+工具链（WSL1 Ubuntu 24.04）：
+
+```bash
+# 1) MinGW 头（apt）+ glslang
+apt-get install -y --no-install-recommends mingw-w64 glslang-tools xz-utils
+
+# 2) llvm-mingw（aarch64-w64-mingw32-clang），从 GitHub release API 资产下载
+#    llvm-mingw-<ver>-ucrt-ubuntu-22.04-x86_64.tar.xz → /tmp/llvm
+
+# 3) WDK / SDK 头（NuGet，免管理员）
+#    Microsoft.Windows.WDK.ARM64 10.0.28000.3231 → /tmp/wdk/c/Include/10.0.28000.0/{um,km,shared}
+#    Microsoft.Windows.SDK.CPP  10.0.28000.3231 → 合并进去（补 d3dkmthk.h 等）
+
+# 4) DXVK 源码 + 子模块（codeload：Vulkan-Headers / SPIRV-Headers / dxbc-spirv）
+```
+
+已验证：
+
+| 检查 | 结果 |
+|---|---|
+| 补丁脚本幂等应用 | ✅ 4 处锚点全部替换 |
+| 旋转矩阵数学（4 角点 × 4 旋转） | ✅ 16/16 正确 |
+| 打补丁后的 `d3d11_video.cpp` 编译（x86_64-w64-mingw32-g++，真实 DXVK 头） | ✅ 生成 169,906 B 目标文件 |
+| 完整 UMD（aarch64-w64-mingw32-clang） | ⚠️ 卡在 **DXVK 版本漂移** |
+
+**完整构建的阻塞点**：`a740_dxvk.cpp` 使用了旧版 DXVK API
+（`D3D11ImmediateContext::WaitForResource` 需 public、`DxvkDevice::trimMemory()` 仍存在），
+而 `anonymix007/dxvk` 的 `umd` 分支 HEAD 已删/改了这些接口。需要上游给出**发布 UMD 时使用的 DXVK commit**，
+或回退到对应历史版本后再构建。
 ## 7. 上游提交建议
 
 - `Adreno740-D3D11-DXVK`：把本补丁并入 `apply_dxvk_adreno740.py`（第 5 步），这样构建时自动应用
