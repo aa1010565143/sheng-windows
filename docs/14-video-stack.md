@@ -113,10 +113,39 @@ apt-get install -y --no-install-recommends mingw-w64 glslang-tools xz-utils
 | 打补丁后的 `d3d11_video.cpp` 编译（x86_64-w64-mingw32-g++，真实 DXVK 头） | ✅ 生成 169,906 B 目标文件 |
 | 完整 UMD（aarch64-w64-mingw32-clang） | ⚠️ 卡在 **DXVK 版本漂移** |
 
-**完整构建的阻塞点**：`a740_dxvk.cpp` 使用了旧版 DXVK API
-（`D3D11ImmediateContext::WaitForResource` 需 public、`DxvkDevice::trimMemory()` 仍存在），
-而 `anonymix007/dxvk` 的 `umd` 分支 HEAD 已删/改了这些接口。需要上游给出**发布 UMD 时使用的 DXVK commit**，
-或回退到对应历史版本后再构建。
+**完整构建：成功**（2026-12-10，aarch64 + i686 两个变体）
+
+关键条件（缺一不可）：
+
+1. 源码要放在**monorepo 目录结构**下：`<root>/adreno740/umd/d3d11` + `<root>/adreno740/kmd/src/adreno740_escape.h`
+   （`a740_d11_abi.h` 会 `#include "../../kmd/src/adreno740_escape.h"`）
+2. 头文件 = **MinGW sysroot**（llvm-mingw）+ **WDK/SDK NuGet 头**（`Microsoft.Windows.WDK.ARM64` + `Microsoft.Windows.SDK.CPP`，
+   后者补 `d3dkmt*.h`）
+3. `DXVK_PATH` 指向打了本补丁的 `anonymix007/dxvk`（`umd` 分支 HEAD，含 `DxvkDevice::trimMemory()` 与
+   public `WaitForResource`）
+4. 着色器头先由 `glslangValidator -V --vn ...` 生成
+
+```bash
+# ARM64
+make -j4 PREFIX=aarch64-w64-mingw32 DXVK_PATH=/tmp/dxvk-umd \
+     WDK_INC=/tmp/wdk/c/Include/10.0.28000.0 BUILD_DIR=/tmp/build-arm64 \
+     UMD_NAME=adreno740_d3d11umd
+# x86 WOW64
+make -j4 PREFIX=i686-w64-mingw32 EXTRA_LDFLAGS=-Wl,--kill-at DXVK_PATH=/tmp/dxvk-umd \
+     WDK_INC=/tmp/wdk/c/Include/10.0.28000.0 BUILD_DIR=/tmp/build-x86 \
+     UMD_NAME=adreno740_d3d11umd_x86
+```
+
+产物（已含 VideoProcessor 旋转补丁）：
+
+```
+adreno740_d3d11umd.dll      6,412,288 B  sha256 0eafc05d63af4d6f5552a5d302d913aecaf2dfcbf00cfee4961b0a4016318c86
+adreno740_d3d11umd_x86.dll  7,889,408 B  sha256 91387404dbb15e26d9c007faf13ca68538bf38a54905205737c4fa364c0498f2
+```
+
+> ⚠️ 这两个 DLL **没有签名**（上游用 `CN=WinShengTest2026` 测试证书）。装到平板前先备份
+> `C:\Windows\System32\adreno740_d3d11umd*.dll`，出问题直接还原；UMD 是用户态 DLL，
+> 测试签名模式下通常可以加载，但需要实机确认。
 
 ### 6.5.1 用临时 shim 完成构建验证（test-only）
 
