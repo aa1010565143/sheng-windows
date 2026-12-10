@@ -11,6 +11,16 @@
   - UEFI 变了 + kShimC → 先重建 kShimC（2b）再 `--flash-uefi no`
   - UEFI 变了 + Sharky A/B → 默认 `auto` 原地更新 UEFI 槽
 - 附哈希对比脚本和"看开机菜单判断方案"的识别方法
+## 2026-12-10 · 新增 D3D11VideoProcessor 旋转补齐
+
+- 新增 [docs/14](docs/14-video-stack.md)：Android / Windows 解码栈差异、DXVK 视频处理器现状
+- 新增 `patches/apply_dxvk_videoprocessor_rotation.py`：
+  - `VideoProcessorSetStreamRotation` 不再报不支持
+  - `GetVideoProcessorCaps` 声明 `FEATURE_CAPS_ROTATION`
+  - `CheckVideoProcessorFormat` 按格式返回真实 INPUT/OUTPUT
+  - `BlitStream` 用 2×3 仿射矩阵实现 90/180/270 旋转（复用原着色器，零额外 draw/带宽）
+- 参考 diff：`patches/0004-dxvk-videoprocessor-rotation.diff`（+71/-12）
+- 已在 `anonymix007/dxvk`（umd）源码树上验证补丁可幂等应用
 ## 2026-12-10 · 同步上游 v1.7.2（含 v1.7.0/v1.7.1）
 
 **上游变化**
