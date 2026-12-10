@@ -147,40 +147,47 @@ adreno740_d3d11umd_x86.dll  7,889,408 B  sha256 91387404dbb15e26d9c007faf13ca685
 > `C:\Windows\System32\adreno740_d3d11umd*.dll`，出问题直接还原；UMD 是用户态 DLL，
 > 测试签名模式下通常可以加载，但需要实机确认。
 
-### 6.5.1 用临时 shim 完成构建验证（test-only）
+### 6.5.1 最终构建：上游补丁 + 访问兼容补丁（可发布路径）
 
-为了验证整条构建链，本机在 DXVK 树上打了三个**仅用于编译**的 shim（见
-`patches/0005-dxvk-build-shims-testonly.diff`）：
+结论：**不需要找 DXVK 的 pin**。`Adreno740-D3D11-DXVK` 自带 `apply_dxvk_adreno740.py`，
+它会给 DXVK 补上 `DxvkDevice::trimMemory()`（真实实现：`m_objects.memoryManager().trim()`）、
+UMA 内存池、D2D/WinUI 修复等。唯一缺的是 **UMD 直接访问 DXVK 内部成员的权限**——
+上游 DXVK 后来把 `m_csThread` / `WaitForResource` / `GetCurrentSequenceNumber` /
+`TrackTextureSequenceNumber` 改成 private、`EmitCs()` 改成 protected。
 
-| 文件 | 改动 | 原因 |
-|---|---|---|
-| `src/d3d11/d3d11_context_imm.h` | `private:` → `public:` | UMD 直接访问 `m_csThread` / `WaitForResource` / `GetCurrentSequenceNumber` |
-| `src/d3d11/d3d11_context.h` | `protected:` → `public:` | UMD 调用 `EmitCs()` |
-| `src/dxvk/dxvk_device.h` | 新增 `void trimMemory() { }` | 旧 API 已被上游删除 |
+本仓库新增 `patches/apply_dxvk_compat.py`：只放宽这两处访问级别（不改任何运行语义）。
 
-构建命令（WSL1）：
+完整流水线（WSL1）：
 
 ```bash
-export PATH=/tmp/llvm/bin:$PATH
+# 1) DXVK HEAD + 子模块（Vulkan-Headers / SPIRV-Headers / dxbc-spirv）
+# 2) 上游 DXVK 补丁（容错版：dxbc eMinF10 已在上游修复，会跳过）
+python3 apply_tolerant.py /tmp/dxvk-build
+# 3) 我们的 VideoProcessor 旋转补丁
+python3 patches/apply_dxvk_videoprocessor_rotation.py /tmp/dxvk-build
+# 4) 访问兼容补丁
+python3 patches/apply_dxvk_compat.py /tmp/dxvk-build
+# 5) 构建
 cd /tmp/mono/adreno740/umd/d3d11
-make -j4 PREFIX=aarch64-w64-mingw32 \
-  DXVK_PATH=/tmp/dxvk-umd \
-  WDK_INC=/tmp/wdk/c/Include/10.0.28000.0 \
-  BUILD_DIR=/tmp/build-arm64 \
+make -j4 PREFIX=aarch64-w64-mingw32 DXVK_PATH=/tmp/dxvk-build \
+  WDK_INC=/tmp/wdk/c/Include/10.0.28000.0 BUILD_DIR=/tmp/build-final \
   UMD_NAME=adreno740_d3d11umd
 ```
 
-结果：
+结果（2026-12-10）：
 
 ```
-adreno740_d3d11umd.dll   6,531,584 B (未 strip) / 6,412,288 B (strip)
+adreno740_d3d11umd.dll   6,430,720 B (strip)
 Machine: IMAGE_FILE_MACHINE_ARM64 (0xAA64)
-sha256 0eafc05d63af4d6f5552a5d302d913aec2dfcbf00cfee4961b0a4016318c86
+sha256 dcd9361d2156b9ce4d01a00796a974cba008a29186d8dca5a65cc65513b195bc
 ```
 
-> ⚠️ 这个 DLL **只用于验证构建链**，不能发布：shim 改变了访问级别、`trimMemory` 是空实现，
-> 且它基于漂移后的 DXVK HEAD。要真正上线，仍需拿到发布版对应的 DXVK commit。
+- 上游补丁全部应用（`trimMemory` 为真实实现，不是空壳）
+- 我们的旋转补丁已编译进 DLL（`BlitStream` 的 coordMatrix 旋转路径）
+- 与之前"test-only"构建的区别：不再有空实现，只剩两处访问级别放宽
 
+> 仍需注意：该 DLL 基于 `anonymix007/dxvk` 的 `umd` 分支 HEAD，与官方发布 DLL 的
+> DXVK 基线可能有细微差异；上线前建议在真机做回归（见 §5）。
 ## 7. 上游提交建议
 
 - `Adreno740-D3D11-DXVK`：把本补丁并入 `apply_dxvk_adreno740.py`（第 5 步），这样构建时自动应用
