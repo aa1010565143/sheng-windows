@@ -117,6 +117,41 @@ apt-get install -y --no-install-recommends mingw-w64 glslang-tools xz-utils
 （`D3D11ImmediateContext::WaitForResource` 需 public、`DxvkDevice::trimMemory()` 仍存在），
 而 `anonymix007/dxvk` 的 `umd` 分支 HEAD 已删/改了这些接口。需要上游给出**发布 UMD 时使用的 DXVK commit**，
 或回退到对应历史版本后再构建。
+
+### 6.5.1 用临时 shim 完成构建验证（test-only）
+
+为了验证整条构建链，本机在 DXVK 树上打了三个**仅用于编译**的 shim（见
+`patches/0005-dxvk-build-shims-testonly.diff`）：
+
+| 文件 | 改动 | 原因 |
+|---|---|---|
+| `src/d3d11/d3d11_context_imm.h` | `private:` → `public:` | UMD 直接访问 `m_csThread` / `WaitForResource` / `GetCurrentSequenceNumber` |
+| `src/d3d11/d3d11_context.h` | `protected:` → `public:` | UMD 调用 `EmitCs()` |
+| `src/dxvk/dxvk_device.h` | 新增 `void trimMemory() { }` | 旧 API 已被上游删除 |
+
+构建命令（WSL1）：
+
+```bash
+export PATH=/tmp/llvm/bin:$PATH
+cd /tmp/mono/adreno740/umd/d3d11
+make -j4 PREFIX=aarch64-w64-mingw32 \
+  DXVK_PATH=/tmp/dxvk-umd \
+  WDK_INC=/tmp/wdk/c/Include/10.0.28000.0 \
+  BUILD_DIR=/tmp/build-arm64 \
+  UMD_NAME=adreno740_d3d11umd
+```
+
+结果：
+
+```
+adreno740_d3d11umd.dll   6,531,584 B (未 strip) / 6,412,288 B (strip)
+Machine: IMAGE_FILE_MACHINE_ARM64 (0xAA64)
+sha256 0eafc05d63af4d6f5552a5d302d913aec2dfcbf00cfee4961b0a4016318c86
+```
+
+> ⚠️ 这个 DLL **只用于验证构建链**，不能发布：shim 改变了访问级别、`trimMemory` 是空实现，
+> 且它基于漂移后的 DXVK HEAD。要真正上线，仍需拿到发布版对应的 DXVK commit。
+
 ## 7. 上游提交建议
 
 - `Adreno740-D3D11-DXVK`：把本补丁并入 `apply_dxvk_adreno740.py`（第 5 步），这样构建时自动应用

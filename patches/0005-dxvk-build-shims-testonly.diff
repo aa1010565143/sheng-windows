@@ -1,0 +1,35 @@
+﻿diff --git a/src/d3d11/d3d11_context_imm.h b/src/d3d11/d3d11_context_imm.h
+--- a/src/d3d11/d3d11_context_imm.h
++++ b/src/d3d11/d3d11_context_imm.h
+@@ -117,7 +117,7 @@
+       InjectCsChunk(Queue, std::move(chunk), false);
+     }
+ 
+-  private:
++  public:
+     
+     DxvkCsThread            m_csThread;
+     uint64_t                m_csSeqNum = 0ull;
+diff --git a/src/d3d11/d3d11_context.h b/src/d3d11/d3d11_context.h
+--- a/src/d3d11/d3d11_context.h
++++ b/src/d3d11/d3d11_context.h
+@@ -780,7 +780,7 @@
+             VkImageLayout             OldLayout,
+             VkImageLayout             NewLayout);
+ 
+-  protected:
++  public:
+ 
+     D3D11DeviceContextExt<ContextType>        m_contextExt;
+     D3D11UserDefinedAnnotation<ContextType>   m_annotation;
+diff --git a/src/dxvk/dxvk_device.h b/src/dxvk/dxvk_device.h
+--- a/src/dxvk/dxvk_device.h
++++ b/src/dxvk/dxvk_device.h
+@@ -743,6 +743,7 @@
+      */
+     void waitForIdle();
+     
++  void trimMemory() { }
+   private:
+     
+     DxvkOptions                 m_options;
