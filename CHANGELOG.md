@@ -29,6 +29,7 @@
 **本仓库**
 
 - 升级只需驱动：`install.bat --update-drivers --flash-uefi no`（docs/11 §3.1）
+- 实机验证（2026-12-10）：Windows 正常；**Adreno740 2.18.1.0**、**WinShengGptGuard** 已安装；小米焦点笔侧键长按圈选/橡皮擦正常
 - `README`/`docs/00`/`docs/06`/`docs/08` 版本表更新
 ## 2026-12-09 · 同步上游 v1.6.0（含 v1.5.3）
 
@@ -87,6 +88,7 @@ boot_dualboot_16gb.img   49,827,840 B  sha256 5fc73a63327fec801a81ca21de0ce584e7
   - `UEFI-sheng-16gb-v1.2.3.img` `78b68345…`
   - `boot_a_android_windows.img` `08d159e3…`
 - 升级只需驱动：`install.bat --update-drivers --flash-uefi no`（docs/11 §3.1）
+- 实机验证（2026-12-10）：Windows 正常；**Adreno740 2.18.1.0**、**WinShengGptGuard** 已安装；小米焦点笔侧键长按圈选/橡皮擦正常
 - 实机验证（2026-12-08）：SM8550Perf **2.2.2.0** + Wi-Fi 稳定、**平板模式自动触控键盘**、**触控拖动不断触**、Adreno/Novatek/Nanosic 版本均已更新
 - `README`、`docs/00`、`docs/06`、`docs/08` 版本表更新
 ## 2026-12-08 · 同步上游 v1.2.3
