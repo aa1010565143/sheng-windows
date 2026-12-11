@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 · 新增开机方案切换脚本
+
+- `scripts/switch-boot-mode.bat` + `scripts/switch-boot-mode.ps1`
+  - 查看状态（fastboot 设备 / current-slot / 本地镜像 SHA256 / `patch_dualboot.py inspect`）
+  - A/B 切槽（`fastboot --set-active`）
+  - 刷 kShimC / 任意 boot 镜像到 `boot_a` / `boot_b`
+  - 调用官方 `install.bat --update-drivers --flash-uefi dualboot`（方案 A 原地升级）
+  - 覆盖前尝试 `fastboot fetch` 备份，且每次写操作要求输入 `YES`
+- `docs/16` §6、`README` 快捷入口已加入该脚本
+- 适用 PC 侧（Windows + platform-tools）；平板上无法自己刷自己的 boot
+
 ## 2026-12-12 · v1.7.4 对齐 + 三种开机方案文档
 
 - 与上游 [`SharkyWoA/SharkyWoA-sheng`](https://github.com/SharkyWoA/SharkyWoA-sheng) **v1.7.4** 对齐：

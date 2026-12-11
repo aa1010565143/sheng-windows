@@ -157,6 +157,11 @@ fastboot reboot
 
 ## 6. 方案间切换
 
+> 本仓库提供一键切换脚本：**`scripts/switch-boot-mode.bat`**（PC 上运行，需 fastboot）
+> 菜单：查看状态 / 切 A 槽 / 切 B 槽 / 刷 kShimC 到 boot_a / 刷任意镜像 / 官方 dualboot 更新 / 备份 boot。
+> 脚本会在覆盖前尝试 `fastboot fetch` 备份 `boot_a`/`boot_b`，并要求输入 `YES` 确认。
+
+
 > 切换前**备份当前 `boot_a`**：`fastboot flash boot_a` 会被覆盖。
 
 ```bash
