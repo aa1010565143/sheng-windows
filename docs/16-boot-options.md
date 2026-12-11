@@ -8,7 +8,7 @@
 ## 0. 一键刷入 / 安装包（推荐入口）
 
 **下载**：[sheng-installer-v1.7.4-allram-zh.zip](https://github.com/zyc9521/sheng-windows/releases/download/installer-v1.7.4-allram-zh/sheng-installer-v1.7.4-allram-zh.zip)（258.6 MB）
-sha256 `2a07b497023bd6ed3a17e3f604468ba1cafe86b9bbed19398e755831001763db`（v2：修复安装器，见下）
+sha256 `223bfad62c0f0e0b7728d049ce0eb9bf5ccc7d2273f4af6fa2d57a58b3dd4e80`（v3：安装器引导方案改为 2 选 1，见下）
 
 包含两部分：
 
@@ -21,6 +21,16 @@ sha256 `2a07b497023bd6ed3a17e3f604468ba1cafe86b9bbed19398e755831001763db`（v2�
 | 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4_{8,12,16}gb.img`（55,582,720 B） |
 | 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng.img` / `-12gb` / `-16gb`（823,296 B） |
 | 4 | 运行汉化 install.bat（全新安装 / 更新驱动+UEFI） | `installer-pack/` |
+
+安装流程里的**引导方案选择只有 2 项**（不再有临时 fastboot / 旧版双槽选项）：
+
+| 选项 | 行为 |
+|---|---|
+| 1) 官方 Sharky 原生菜单 | 安装器使用 `--flash-uefi dualboot`，WinPE 原地写入单槽双系统菜单 |
+| 2) 多系统 kShimC 菜单 | 启动器先把 `payloads/<内存>/boot_kshimc_v1.7.4_<内存>.img` 刷入 `boot_a`（fastboot + YES 确认），再以 `--flash-uefi no` 运行安装器，安装过程不覆盖 `boot_a` |
+
+> 直接运行 `install.bat` 时菜单同样是 2 项；选 2 只使用 `--flash-uefi no`（不覆盖引导），
+> kShimC 仍需先用 `INSTALL.bat` 选 2 刷入。
 
 用法：
 

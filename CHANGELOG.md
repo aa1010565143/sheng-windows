@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 · 安装包 v3：引导方案改为 2 选 1（官方 Sharky / kShimC）
+
+- `sheng-installer-v1.7.4-allram-zh.zip` 更新，sha256 `223bfad62c0f0e0b7728d049ce0eb9bf5ccc7d2273f4af6fa2d57a58b3dd4e80`
+- `install.bat` 的“选择引导菜单方案”由 3/4 项改为 **2 项**：
+  1. 官方 Sharky 原生菜单（`--flash-uefi dualboot` / 更新时 `auto`）
+  2. 多系统 kShimC 菜单（`--flash-uefi no`，不覆盖现有引导）
+- `INSTALL-WINDOWS.bat`：先选引导方案；选 kShimC 时自动按内存版本把 `boot_kshimc_*.img` 刷入 `boot_a`，
+  再以 `no` 运行安装器；选官方则直接 `dualboot`
+- 同步更新 `docs/16`、包内 `README.txt`
+
 ## 2026-12-12 · 安装包 v2 修复（可正常运行）
 
 - `sheng-installer-v1.7.4-allram-zh.zip` 重新上传，sha256 `2a07b497023bd6ed3a17e3f604468ba1cafe86b9bbed19398e755831001763db`
