@@ -8,7 +8,7 @@
 ## 0. 一键刷入 / 安装包（推荐入口）
 
 **下载**：[sheng-installer-v1.7.4-allram-zh.zip](https://github.com/zyc9521/sheng-windows/releases/download/installer-v1.7.4-allram-zh/sheng-installer-v1.7.4-allram-zh.zip)（258.6 MB）
-sha256 `223bfad62c0f0e0b7728d049ce0eb9bf5ccc7d2273f4af6fa2d57a58b3dd4e80`（v3：安装器引导方案改为 2 选 1，见下）
+sha256 `4449db12c0ff4e1d94457d19ce6a8dcb66db004cce041c37d1976d8ecd5595ed`（v4：kShimC 使用 Windows-only UEFI，见下）
 
 包含两部分：
 
@@ -19,6 +19,32 @@ sha256 `223bfad62c0f0e0b7728d049ce0eb9bf5ccc7d2273f4af6fa2d57a58b3dd4e80`（v3�
 |---|---|---|
 | 1 | **官方 Sharky 原生菜单**（单槽 dualboot） | `boot_sharky_dualboot_{8,12,16}gb.img`（49,827,840 B） |
 | 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4_{8,12,16}gb.img`（55,582,720 B） |
+
+#### v4：kShimC 使用 Windows-only UEFI（两版 FD）
+
+Sharky 菜单是编译进 UEFI 固件的，配置文件无法隐藏内置项（Fastboot 项无条件添加），
+因此为 kShimC 单独编了一版 **Windows-only UEFI**（跳过菜单，直接链式加载第一个 EFI OS）：
+
+| 版本 | 用途 | 8 GB | 12 GB | 16 GB |
+|---|---|---|---|---|
+| 完整菜单（上游 v1.7.4） | 官方 Sharky 原生菜单（dualboot 镜像） | `085b2c10…`（UEFI-sheng.img） | `953f122c…` | `e5ee4325…` |
+| **Windows-only（自编）** | **kShimC 镜像内嵌** | `c43985c9…` | `b177e572…` | `9262e901…` |
+
+对应 kShimC 镜像（已用 Windows-only FD 重建）：
+
+| 内存 | 文件 | sha256 |
+|---|---|---|
+| 8 GB | `8gb/boot_kshimc_v1.7.4_8gb.img` | `1805e57f50b7df972054f5cebeb9a3fcef5bd8c02c70a10db75b21defc856580` |
+| 12 GB | `12gb/boot_kshimc_v1.7.4_12gb.img` | `90d2b080d47d6bfff67fa1338d3b2e3857d583b66ec4b32129dcf7fbf46e9cac` |
+| 16 GB | `16gb/boot_kshimc_v1.7.4_16gb.img` | `2afb5c86eb1f2567f8445a0d90ee3b5814ceeed0c428ffc4bec53fdf6db84eb8` |
+
+构建方式：把上游 `UEFI-sheng` v1.7.4 源码（42 文件）覆盖进 Mu 构建树的 `shengPkg`，
+应用 [`patches/0006-uefi-skip-dynamic-menu-v174.diff`](../patches/0006-uefi-skip-dynamic-menu-v174.diff)
+（`ShengShowDynamicBootMenu` 调用处改为直接选第一个 EFI 项），按 8/12/16 GB 三套内存映射编译出 FD。
+包内同时附带 `*/SILICIUM_UEFI_*_winonly.fd` 供核对。
+
+> ⚠️ 这版 FD 为 **DEBUG** 构建（与之前 v1.2.3 已验证的 no-menu FD 相同配置），
+> 尚未在本机实机验证；如遇 kShimC → Windows 无法启动，用 `INSTALL.bat` 选 1 恢复官方菜单即可。
 | 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng.img` / `-12gb` / `-16gb`（823,296 B） |
 | 4 | 运行汉化 install.bat（全新安装 / 更新驱动+UEFI） | `installer-pack/` |
 

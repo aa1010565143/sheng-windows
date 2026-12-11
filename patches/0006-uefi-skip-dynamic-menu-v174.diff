@@ -1,0 +1,18 @@
+--- a/Include/ShengAutoBoot.c
++++ b/Include/ShengAutoBoot.c
+@@ -1748,7 +1748,16 @@
+   /* Preserve unattended WinPE staging fast-path when ONLY WinPE is staged (no Win11/Linux) */
+   BOOLEAN AutoWinPeFast = (!HasWin11 && HasWinPe && !HasOtherEfi && ItemCount > 0 && Items[0].Action == SharkyActionEfi);
+-  UINT32 ChosenIdx = ShengShowDynamicBootMenu (Items, ItemCount, DefaultIdx, Cfg.TimeoutSec, AutoWinPeFast);
++  /* Windows-only build (kShimC): skip the interactive Sharky menu and chainload
++   * the first discovered EFI OS (Windows Boot Manager). The Android / Windows
++   * choice is handled one level up by kShimC's boot menu. */
++  (VOID)DefaultIdx;
++  (VOID)AutoWinPeFast;
++  UINT32 ChosenIdx = 0U;
++  for (UINT32 I = 0U; I < ItemCount; I++) {
++    if (Items[I].Action == SharkyActionEfi) { ChosenIdx = I; break; }
++  }
+   SHARKY_MENU_ITEM *Chosen = &Items[ChosenIdx];
+ 
+   if (Chosen->Action == SharkyActionHyperOs) {

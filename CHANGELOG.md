@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-12 · v4：kShimC 使用 Windows-only UEFI（两版 FD）
+
+- 用上游 `UEFI-sheng` v1.7.4 源码 + `patches/0006-uefi-skip-dynamic-menu-v174.diff` 自编 **Windows-only UEFI**：
+  - 8 GB `c43985c9573bcc7b4bbf6cfe1d4b4f3eb135354f2a77c587c6ff3425b90925e3`
+  - 12 GB `b177e572c1f885ac010681b77c49af9d75f75b91fb1143c8cbb02638f69b0259`
+  - 16 GB `9262e901f501e5ad619893b13911fc3242f26231e00c4b63224568cc990044f3`
+- 用该 FD 重建 kShimC 镜像（跳过 Sharky 菜单，直接进 Windows）：
+  - 8 GB `1805e57f50b7df972054f5cebeb9a3fcef5bd8c02c70a10db75b21defc856580`
+  - 12 GB `90d2b080d47d6bfff67fa1338d3b2e3857d583b66ec4b32129dcf7fbf46e9cac`
+  - 16 GB `2afb5c86eb1f2567f8445a0d90ee3b5814ceeed0c428ffc4bec53fdf6db84eb8`
+- 官方 dualboot 镜像仍使用上游完整菜单 FD（两版引用并存）
+- 包更新：`sheng-installer-v1.7.4-allram-zh.zip`，sha256 `4449db12c0ff4e1d94457d19ce6a8dcb66db004cce041c37d1976d8ecd5595ed`
+- 新增补丁文件 `patches/0006-uefi-skip-dynamic-menu-v174.diff`；`docs/16` 增加两版 FD 对照表
+
 ## 2026-12-12 · 安装包 v3：引导方案改为 2 选 1（官方 Sharky / kShimC）
 
 - `sheng-installer-v1.7.4-allram-zh.zip` 更新，sha256 `223bfad62c0f0e0b7728d049ce0eb9bf5ccc7d2273f4af6fa2d57a58b3dd4e80`
