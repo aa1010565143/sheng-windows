@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 · 收录 kShimC 构建脚本与辅助模块
+
+- `scripts/build_kshimc.py`：一条命令重建 kShimC 镜像
+  - 输入：runtime / stock-kernel.raw / `SILICIUM_UEFI_*.fd` / stock boot v4 / packer exe / 192 B BootShim
+  - 自动生成载荷、`pack.ini`、调用 packer、组装 boot v4、输出 `.sha256`
+  - 内建已知输入哈希校验（v1.7.4 16/12/8 GB FD 识别）
+  - 已用真实输入复现出 `8bc1e009…`（与 Release 资产一致）
+- `scripts/kshimc/`：vendored `bootimg.py` / `manifest.py`（kShimC GPL-3.0）+ `LICENSE-GPL-3.0.txt` + README（输入哈希表）
+- `docs/12` §6.1 构建命令改为脚本用法；`README` 目录说明同步
+
 ## 2026-12-12 · kShimC 镜像用 v1.7.4 UEFI 重建
 
 - 产物 **`boot_kshimc_v1.7.4.img`**（55,582,720 B）

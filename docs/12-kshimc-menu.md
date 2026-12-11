@@ -290,18 +290,23 @@ tarball 组装的目录不是 git 仓库 → `ERROR - Invalid Git Repository at 
 | `sheng-runtime-windows.bin` | 4 MiB runtime（标签 Android/Windows） | `e0c4cfc49b5bac874a44cecdbe2f3b71fc70167c926ba02435e49e69df416a4c` |
 | `stock-kernel.raw` | 原厂裸 ARM64 内核 46,676,480 B | `18054a71afae7d1cdecf025c9741ce667a748703bcfabcb9ce197191ae7dc1f3` |
 
-构建方式（Windows 主机，无需交叉编译，复用预编译 runtime 与 packer）：
+构建（Windows 主机，无需交叉编译；一键脚本 `scripts/build_kshimc.py`）：
 
-```powershell
-# 1) 生成 UEFI 载荷：192 B BootShim + 官方 16 GB FD
-$shim = [IO.File]::ReadAllBytes('uefi-payload-new-firmware.bin')[0..191]
-$fd   = [IO.File]::ReadAllBytes('dist\SILICIUM_UEFI_16GB.fd')
-[IO.File]::WriteAllBytes('uefi-payload-16gb.bin', $shim + $fd)
-
-# 2) pack.ini（Android=Linux BaseImage，Windows=FreeExec COPY 0xFFC00000/0x400000）
-# 3) MultiBootKernelPatcher.exe pack.ini           -> packed.bin
-# 4) bootimg.build(parse(stock_boot_v4), packed)   -> boot_kshimc_v1.7.4.img
+```bat
+python scripts\build_kshimc.py ^
+  --runtime   sheng-runtime-windows.bin ^
+  --kernel    stock-kernel.raw ^
+  --fd        dist\SILICIUM_UEFI_16GB.fd ^
+  --base-boot boot-uncompressed.img ^
+  --packer    kShimC4sheng-master\prebuilt\windows\MultiBootKernelPatcher.exe ^
+  --shim-from uefi-payload-new-firmware.bin ^
+  --out       boot_kshimc_v1.7.4.img
 ```
+
+脚本会：生成 `192 B BootShim + FD` 载荷 → 写 `pack.ini`（Android=Linux BaseImage，
+Windows=FreeExec COPY `0xFFC00000`/`0x400000`）→ 调 packer → `bootimg.build()` 组装
+boot v4 镜像 → 输出 `.sha256`。辅助模块收录在 `scripts/kshimc/`（GPL-3.0，见其 README），
+输入文件哈希见 `scripts/kshimc/README.md`。
 
 校验：
 

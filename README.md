@@ -50,7 +50,7 @@ docs/
   14-video-stack.md      Android/Windows 解码栈差异
   15-fingerprint.md      FPC1553 指纹驱动（已合并 + 固件内置）
   16-boot-options.md     ★ 三种开机方案对比与选择
-scripts/                 Windows 上可直接运行的脚本（GPT、16GB 合并、切槽 .bat）
+scripts/                 可运行脚本（GPT、16GB 合并、切槽 .bat、build_kshimc.py、switch-boot-mode）
 patches/                 16GB 合并、跳过 Sharky 菜单、DXVK 旋转等补丁
 tools/                   GPU 视频处理器测试工具
 ```
