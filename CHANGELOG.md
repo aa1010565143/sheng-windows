@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 · kShimC 镜像用 v1.7.4 UEFI 重建
+
+- 产物 **`boot_kshimc_v1.7.4.img`**（55,582,720 B）
+  - sha256 `8bc1e00933cd14ae20dcf63e899b7c9904a8ca2b80c0ea168a59c94e5c363559`
+  - 内嵌官方 16 GB `SILICIUM_UEFI_16GB.fd`（`1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a`）
+  - 载荷 `192 B BootShim + FD`（`64fc6ebf474b3cf86f69ded60e532e525c411eb638f96bd8c34138b2fcb5a502`）
+  - manifest：`Android`（Linux BaseImage）→ `Windows`（FreeExec COPY 0xFFC00000）→ Shim，timeout 8000 ms
+- 发布到 GitHub Release：[`kshimc-v1.7.4-16gb`](https://github.com/zyc9521/sheng-windows/releases/download/kshimc-v1.7.4-16gb/boot_kshimc_v1.7.4.img)
+- `docs/12` 增加 §6.1 重建产物与构建/校验命令；`docs/16` 方案 C 改为直接刷该镜像
+
 ## 2026-12-12 · 新增开机方案切换脚本
 
 - `scripts/switch-boot-mode.bat` + `scripts/switch-boot-mode.ps1`

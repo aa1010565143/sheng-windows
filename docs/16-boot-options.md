@@ -122,9 +122,12 @@ boot_a = kShimC（自定义 shim，53 MiB）
 ### 构建与刷入
 
 ```bash
-python scripts/build_kshimc.py --uefi dist/UEFI-sheng-16gb.img --boot stock_boot.img --out boot_kshimc.img
-fastboot flash boot_a boot_kshimc.img
+# v1.7.4 已重建好（16 GB FD），直接刷：
+fastboot flash boot_a boot_kshimc_v1.7.4.img
 fastboot reboot
+
+# 下载：https://github.com/zyc9521/sheng-windows/releases/download/kshimc-v1.7.4-16gb/boot_kshimc_v1.7.4.img
+# 构建方法见 docs/12 §6.1
 ```
 
 > 具体参数与反编译细节见 [12](12-kshimc-menu.md)；上游升级后需重新构建。

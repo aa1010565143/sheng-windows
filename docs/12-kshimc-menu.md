@@ -1,9 +1,9 @@
 # 12 · kShimC 多启动菜单改造（Android + Windows，去掉 Sharky 菜单里的 HyperOS）
 
-> **注意（2026-12-12）**：本文件的 kShimC 镜像基于 **v1.2.3 UEFI** 构建（`ecefb2b9…`），
-> 上游已到 **v1.7.4**（12 GB FD `66404f54…`，官方 16 GB FD `1c8afc2e…`）。
-> 如需继续用 kShimC，请用 v1.7.4 的 `UEFI-sheng-16gb.img` 重新走一遍构建流程；
-> 三种方案如何选见 [16](16-boot-options.md)。
+> **2026-12-12 已用 v1.7.4 UEFI 重建**：产物 `boot_kshimc_v1.7.4.img`
+> （55,582,720 B，`8bc1e009…`，内嵌官方 16 GB `SILICIUM_UEFI_16GB.fd`，`1c8afc2e…`）。
+> 下载：[releases/kshimc-v1.7.4-16gb](https://github.com/zyc9521/sheng-windows/releases/download/kshimc-v1.7.4-16gb/boot_kshimc_v1.7.4.img)
+> 三种开机方案如何选见 [16](16-boot-options.md)。
 
 
 > 设备：小米平板 6S Pro 12.4（sheng / SM8550）
@@ -279,6 +279,52 @@ tarball 组装的目录不是 git 仓库 → `ERROR - Invalid Git Repository at 
 ---
 
 ## 6. 产物与校验
+
+### 6.1 v1.7.4 重建产物（2026-12-12）
+
+| 文件 | 说明 | sha256 |
+|---|---|---|
+| `boot_kshimc_v1.7.4.img` | 55,582,720 B（53.01 MiB），刷 `boot_a` | `8bc1e00933cd14ae20dcf63e899b7c9904a8ca2b80c0ea168a59c94e5c363559` |
+| `uefi-payload-16gb.bin` | 192 B BootShim + `SILICIUM_UEFI_16GB.fd`，3,145,920 B | `64fc6ebf474b3cf86f69ded60e532e525c411eb638f96bd8c34138b2fcb5a502` |
+| 内嵌 FD | v1.7.4 官方 16 GB `SILICIUM_UEFI_16GB.fd` | `1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a` |
+| `sheng-runtime-windows.bin` | 4 MiB runtime（标签 Android/Windows） | `e0c4cfc49b5bac874a44cecdbe2f3b71fc70167c926ba02435e49e69df416a4c` |
+| `stock-kernel.raw` | 原厂裸 ARM64 内核 46,676,480 B | `18054a71afae7d1cdecf025c9741ce667a748703bcfabcb9ce197191ae7dc1f3` |
+
+构建方式（Windows 主机，无需交叉编译，复用预编译 runtime 与 packer）：
+
+```powershell
+# 1) 生成 UEFI 载荷：192 B BootShim + 官方 16 GB FD
+$shim = [IO.File]::ReadAllBytes('uefi-payload-new-firmware.bin')[0..191]
+$fd   = [IO.File]::ReadAllBytes('dist\SILICIUM_UEFI_16GB.fd')
+[IO.File]::WriteAllBytes('uefi-payload-16gb.bin', $shim + $fd)
+
+# 2) pack.ini（Android=Linux BaseImage，Windows=FreeExec COPY 0xFFC00000/0x400000）
+# 3) MultiBootKernelPatcher.exe pack.ini           -> packed.bin
+# 4) bootimg.build(parse(stock_boot_v4), packed)   -> boot_kshimc_v1.7.4.img
+```
+
+校验：
+
+```text
+[manifest] entries=3 default=0 timeout=8000
+  0 Linux     BASE_IMAGE,EXECUTABLE  size=46676480  Android
+  1 FreeExec  COPY,EXECUTABLE        size=3145920   Windows
+  2 Shim      EXECUTABLE             size=4194304   Attached Shim
+[verify] menu = Android -> Windows
+```
+
+刷入：
+
+```bash
+fastboot flash boot_a boot_kshimc_v1.7.4.img
+fastboot reboot
+```
+
+> 这会**替换** `boot_a` 里的官方 dualboot shim（方案 A）；切回方案 A 用
+> `scripts/switch-boot-mode.bat` 的菜单项 7（官方 `--flash-uefi dualboot`）。
+
+### 6.2 v1.2.3 历史产物
+
 
 | 文件 | 说明 | sha256 |
 |---|---|---|
