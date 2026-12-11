@@ -82,7 +82,7 @@ tools/                   GPU 视频处理器测试工具
 | 用 kShimC 自定义菜单 | [12 kShimC](docs/12-kshimc-menu.md) |
 | A/B 切槽 / 回退 | [05 引导链](docs/05-boot-chain.md) |
 | **一键切换开机方案（A/B/C）** | `scripts/switch-boot-mode.bat`（见 [16](docs/16-boot-options.md) §6） |
-| **一键选择并刷入开机方案**（官方菜单 / kShimC / UEFI A-B） | [刷入包 Release](https://github.com/zyc9521/sheng-windows/releases/tag/boot-installer-v1.7.4-16gb)（见 [16 §0](docs/16-boot-options.md)） |
+| **一键刷入/安装包**（官方菜单 / kShimC / UEFI A-B，8/12/16GB + 汉化 install.bat） | [Release](https://github.com/zyc9521/sheng-windows/releases/tag/installer-v1.7.4-allram-zh)（见 [16 §0](docs/16-boot-options.md)） |
 | 指纹（Windows Hello） | [15 指纹](docs/15-fingerprint.md) |
 | 只装指纹驱动（不影响其他） | [15 · 独立安装包](docs/15-fingerprint.md) |
 | 出问题（蓝屏/Device Error/回滚） | [07 排障](docs/07-troubleshooting.md) |

@@ -5,29 +5,34 @@
 
 ---
 
-## 0. 一键刷入包（推荐入口）
+## 0. 一键刷入 / 安装包（推荐入口）
 
-不想手动拼命令的，直接用打包好的刷入包（PC 上运行，内置 fastboot）：
+**下载**：[sheng-installer-v1.7.4-allram-zh.zip](https://github.com/zyc9521/sheng-windows/releases/download/installer-v1.7.4-allram-zh/sheng-installer-v1.7.4-allram-zh.zip)（258.6 MB）
+sha256 `3f84c2eda0f417d27767cdc9d4134ac467ca5f65046c189a24084f68de1488e9`
 
-**下载**：[https://github.com/zyc9521/sheng-windows/releases/download/boot-installer-v1.7.4-16gb/sheng-boot-installer-v1.7.4-16gb.zip](https://github.com/zyc9521/sheng-windows/releases/download/boot-installer-v1.7.4-16gb/sheng-boot-installer-v1.7.4-16gb.zip)（44 MB）
+包含两部分：
 
-| 菜单 | 方案 | 产物 | sha256 |
-|---|---|---|---|
-| 1 | **官方 Sharky 原生菜单**（单槽 dualboot） | `boot_sharky_dualboot_16gb.img` 49,827,840 B | `2474ee1924f60089b0d52e410c494f84379c26c59e839ff106cc5817668201f7` |
-| 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4.img` 55,582,720 B | `8bc1e00933cd14ae20dcf63e899b7c9904a8ca2b80c0ea168a59c94e5c363559` |
-| 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng-16gb.img` 823,296 B | `e5ee432596bd817e052ccd16a3067f064e4a63ceb885bde66e0344ec86c16e4f` |
+1. **开机方案一键刷入**（`INSTALL.bat`，内置 fastboot，只写 `boot_a`/`boot_b`）
+2. **官方的 Windows 安装/更新器**（`安装-Windows.bat`，**install.bat 已汉化**）
+
+| 菜单 | 方案 | 产物（按内存版本） |
+|---|---|---|
+| 1 | **官方 Sharky 原生菜单**（单槽 dualboot） | `boot_sharky_dualboot_{8,12,16}gb.img`（49,827,840 B） |
+| 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4_{8,12,16}gb.img`（55,582,720 B） |
+| 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng.img` / `-12gb` / `-16gb`（823,296 B） |
+| 4 | 运行汉化 install.bat（全新安装 / 更新驱动+UEFI） | `installer-pack/` |
 
 用法：
 
 ```text
-平板关机 → 音量减 + 电源 进入 fastboot → 双击 INSTALL.bat
-→ 选 1/2/3 → 输入 YES → 等待完成 → 重启
+换菜单：平板进 fastboot → INSTALL.bat → 1/2/3 → 选内存版本(8/12/16) → 输入 YES → 重启
+装系统：双击 安装-Windows.bat（中文界面，全新安装或更新驱动+UEFI）
 ```
 
 - 刷入前自动比对 `payloads/SHA256SUMS.txt`，不一致拒绝
 - 每次写 boot 前需输入 `YES`，并尝试 `fastboot fetch` 备份
 - 只写 `boot_a`/`boot_b`：不改 GPT、不动 Windows 分区与 userdata
-- 8 GB / 12 GB 机型勿直接用（FD 为 16 GB 版）
+- 8/12/16 GB 三套 payload 全部基于 v1.7.4 官方 UEFI FD
 
 ---
 

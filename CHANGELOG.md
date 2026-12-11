@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 · 全内存版本一键刷入/安装包（汉化 install.bat）
+
+- 发布 **`sheng-installer-v1.7.4-allram-zh.zip`**（258.6 MB，`3f84c2ed…`）
+  - [[Release](https://github.com/zyc9521/sheng-windows/releases/tag/installer-v1.7.4-allram-zh)]
+  - 开机方案：官方 Sharky 菜单 / kShimC 菜单 / 官方 UEFI A-B，**各含 8/12/16 GB 三套 payload**
+  - 官方安装器：**`installer/install.bat` 已汉化**（帮助、菜单、交互提示），随包提供完整 `installer-pack`
+  - 中文入口：`INSTALL.bat`（刷菜单）、`安装-Windows.bat`（装系统/更新驱动）
+  - 内置 `tools/fastboot.exe`（platform-tools 36.0.0）
+  - 刷入前校验 SHA256、需输入 YES、尝试 fastboot 备份
+- `docs/16` §0 更新为全内存版本说明；`README` 快捷入口更新
+
 ## 2026-12-12 · 一键刷入包（官方 Sharky 菜单 / kShimC 菜单 / UEFI A-B，16 GB）
 
 - 发布 **`sheng-boot-installer-v1.7.4-16gb.zip`**（44 MB）：
