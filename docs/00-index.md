@@ -79,7 +79,7 @@
 | 12 | [kshimc-menu](12-kshimc-menu.md) | kShimC 菜单改造（反编译+重编） | ✅ 已实机验证 |
 | 13 | [upstream-proposal](13-upstream-proposal.md) | 待提交上游的 issue/PR 草稿 | 📝 |
 | 14 | [video-stack](14-video-stack.md) | Android/Windows 解码栈差异 + D3D11VideoProcessor 旋转补齐 | ✅ |
-| 15 | [fingerprint](15-fingerprint.md) | 指纹驱动 FpcFingerprint 现状（v1.7.4 安装包未打包，需自建+固件） | 📝 |
+| 15 | [fingerprint](15-fingerprint.md) | 指纹驱动 WinShengFpc v1.0.46.0（已合并、自动安装、需 fpcsheng.elf 固件） | ✅ |
 
 ---
 

@@ -3,6 +3,20 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-12 · 合并指纹驱动 WinShengFpc v1.0.46.0
+
+- 来源：`WinShengFpc_v1.0.46.0_test.zip`（test-signed，`CN=WinShengTest2026`）
+- 打包到 `dist/drivers/FpcFingerprint/`：`WinShengFpc.sys` / `WinShengFpcEngine.dll` /
+  `WinShengFpc.inf` / `.cat` / `winsheng_fpc_test.cer` + `install_on_tablet.bat` /
+  `create_root_dev.ps1` / `reload_driver.bat` / `grab_logs.bat`
+  + `optional_kbd_rpmb_fix/NanosicKeyboard.sys`（RPMB listener `0x2000` 冲突时替换）
+- `scripts/WinShengInit.ps1` 新增 **STEP5G_FPC**：首次开机自动信任证书 →
+  复制 Engine DLL 到 `WinBioPlugins` → `pnputil /add-driver /install` →
+  `create_root_dev.ps1` 创建 `ROOT\SHENG_FPC` → 启动 `WbioSrvc`
+- `dist/SHA256SUMS.txt` 重新生成（446 条）
+- **仍需专有固件 `fpcsheng.elf`**（安卓 `/vendor/firmware/` 提取），否则设备可创建但取指纹失败
+- 说明文档：[docs/15-fingerprint](docs/15-fingerprint.md)
+
 ## 2026-12-12 · 同步上游 v1.7.4
 
 **上游变化**
