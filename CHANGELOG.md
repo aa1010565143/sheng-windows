@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 · 同步上游 v1.8.0
+
+- 发布 [`v1.8.0-zh-split`](https://github.com/zyc9521/sheng-windows/releases/tag/v1.8.0-zh-split)：
+  - `sheng-windows-installer-v1.8.0-zh.zip`（183.9 MB，`0a4889f5c2a376620ed1b74e2ec059f9ff475afd2fc341220af4a447caaec0e8`）
+  - `sheng-boot-flasher-v1.8.0-zh.zip`（131.0 MB，`96de71d94eb0096fbd6893683cf1c1f2798ef73a2cf3b684dffcc9eb4c39f0ba`）
+- 上游 v1.8.0 重点：DXVA AV1 硬解、Vulkan 零拷贝 Present-Only WSI（`Adreno740` 2.18.5.0）
+- **UEFI 未变**（与 v1.7.4 字节一致）→ Windows-only FD 与 3 套 kShimC 镜像沿用
+- `install.bat` 与上游一致 → 沿用已汉化版本；`generate_payload.py` 有变更 → 重新汉化 32 条 WinPE 阶段提示（GBK + chcp 936）
+- `dist/` 驱动/固件更新到 v1.8.0；docs/08、docs/16、README 同步
+
 ## 2026-12-12 · 部署阶段改为中英双语
 
 - WinPE 部署脚本 27 条、install.bat 8 条提示改为 **中文 / English** 双语
