@@ -40,13 +40,41 @@
 
 日志：`C:\WinSheng\logs\winsheng_fpc.txt`；检查点：`STEP5G_FPC_OK / _SKIP / _ERR`。
 
-## 4. 固件依赖（必须）
+## 4. 固件 `fpcsheng.elf`（已内置）
 
-`fpcsheng.elf`（或 `fpcsheng.mbn`）是专有固件，**不在安装包里**：
+驱动运行时需要 `C:\Windows\System32\drivers\fpcsheng.elf`。本仓库已把从本机提取并重建的固件放进
+`dist/Firmware/fpcsheng.elf`，首次开机由 `WinShengInit.ps1` STEP3 自动复制。
 
-- 安卓侧提取：`adb pull /vendor/firmware/fpcsheng.elf`
-- 或放 `dist/Firmware/fpcsheng.elf`（随包分发），首次开机自动复制
-- 缺固件时设备能创建、Windows Hello 会报错
+| 项 | 值 |
+|---|---|
+| 大小 | `2,232,408` 字节 |
+| sha256 | `4ea53ef678132a0114b6c1d276b8d526fff4ba0d9f7bb798505477984b70d88b` |
+| 来源 | 本机 `modem_a`（Disk 4 / Partition 7，FAT）`image\fpcsheng.*` |
+
+### 提取与重建过程
+
+`modem_a/image/` 里是 Qualcomm **拆分格式**：`fpcsheng.mdt` + `fpcsheng.b00`…`b08`。
+不能直接顺序 cat，必须按 ELF 程序头偏移摆放：
+
+| 文件 | 内容 | 摆放到 |
+|---|---|---|
+| `fpcsheng.mdt[:568]` | ELF 头 + 9 个程序头 | `0x0` |
+| `fpcsheng.b01` | LOAD（代码） | `0x1000` |
+| `fpcsheng.b02` | LOAD | `0xF4000` |
+| `fpcsheng.b03` | LOAD | `0xF5000` |
+| `fpcsheng.b04` | LOAD | `0xF8000` |
+| `fpcsheng.b06` | LOAD（含 `b05` 的 DYNAMIC） | `0x1FA000` |
+| `fpcsheng.b08` | 哈希段 | `0x220000` |
+| `fpcsheng.b00` | 同 `mdt[:568]`（头副本，可忽略） | — |
+| `fpcsheng.b05` / `b07` | DYNAMIC / GNU_RELRO 子区间（已被覆盖） | — |
+
+最终镜像大小 `0x221058`，`readelf -l` 校验 9 个程序头全部在文件内。
+
+### 其它来源
+
+- 安卓侧 `adb pull /vendor/firmware/fpcsheng.elf`（需要 root；本机 HyperOS production build 拒绝 `adb root`）
+- 或从 HyperOS ROM 的 `vendor.img` 解包
+
 
 ## 5. 验证
 

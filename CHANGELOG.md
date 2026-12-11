@@ -13,8 +13,10 @@
 - `scripts/WinShengInit.ps1` 新增 **STEP5G_FPC**：首次开机自动信任证书 →
   复制 Engine DLL 到 `WinBioPlugins` → `pnputil /add-driver /install` →
   `create_root_dev.ps1` 创建 `ROOT\SHENG_FPC` → 启动 `WbioSrvc`
-- `dist/SHA256SUMS.txt` 重新生成（446 条）
-- **仍需专有固件 `fpcsheng.elf`**（安卓 `/vendor/firmware/` 提取），否则设备可创建但取指纹失败
+- `dist/SHA256SUMS.txt` 重新生成（447 条）
+- **固件已内置**：`dist/Firmware/fpcsheng.elf`（2,232,408 B，`4ea53ef6…`），
+  由本机 `modem_a/image/fpcsheng.mdt + .bNN` 按 ELF 程序头偏移重建；首次开机自动复制到
+  `System32\drivers\`
 - 说明文档：[docs/15-fingerprint](docs/15-fingerprint.md)
 
 ## 2026-12-12 · 同步上游 v1.7.4
