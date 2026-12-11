@@ -1,4 +1,4 @@
-# 10 · 上游仓库索引（17 个仓库的定位与构建/刷写相关说明）
+# 10 · 上游仓库索引（主仓库 + 15 个驱动/组件仓库）
 
 上游组织：<https://github.com/SharkyWoA>。刷机动作全部集中在 `SharkyWoA-sheng` 的安装器里，
 其余仓库提供 UEFI、驱动、GPU 栈的源码/二进制。下面按"刷机时用得到什么"整理。
@@ -57,3 +57,14 @@ UMD 都是预编译好放在 `dist/umd*` 里的，安装器会 robocopy 到 `C:\
 2. 其余 15 个仓库是**驱动/GPU 栈源码**，由安装器把预编译产物打进 `winstage`，不需要单独刷。
 3. 16GB 机型：上游仍未适配，用本仓库 `scripts/patch_uefi_16gb.py` 合并静态表，再用
    `install.bat --ram 12 --uefi <16GB 镜像>` 走官方流程（见 `docs/09`）。
+
+## 5. v1.7.x 新增组件
+
+| 仓库 / 组件 | 作用 | 产物 |
+|---|---|---|
+| [`GptGuard`](https://github.com/SharkyWoA/GptGuard) | UFS GPT 磁盘过滤驱动（防 partmgr 写坏 `PartitionEntryLBA`） | `dist/drivers/WinShengGptGuard/`、`Configure-GptGuard.ps1` |
+| [`FpcFingerprint`](https://github.com/SharkyWoA/FpcFingerprint) | FPC1553 侧边指纹 WBDI 驱动 + WBF Engine（Windows Hello） | `dist/drivers/FpcFingerprint/`、固件 `fpcsheng.elf`（需自备/提取） |
+
+> v1.7.4 的安装包包含 **15 个已签名 ARM64 驱动**；`FpcFingerprint` 只在 `components.toml`
+> 里声明、安装包未打包，需按下文 [15](15-fingerprint.md) 自行补齐（本仓库已验证可自动安装）。
+> 新增工具：`ShengSurfaceMode.exe`（托盘分辨率/DPI）、`WinShengUefiFlash.exe`（平板本地 UEFI/双系统原地升级）。

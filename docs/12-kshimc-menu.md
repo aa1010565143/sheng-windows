@@ -1,5 +1,11 @@
 # 12 · kShimC 多启动菜单改造（Android + Windows，去掉 Sharky 菜单里的 HyperOS）
 
+> **注意（2026-12-12）**：本文件的 kShimC 镜像基于 **v1.2.3 UEFI** 构建（`ecefb2b9…`），
+> 上游已到 **v1.7.4**（12 GB FD `66404f54…`，官方 16 GB FD `1c8afc2e…`）。
+> 如需继续用 kShimC，请用 v1.7.4 的 `UEFI-sheng-16gb.img` 重新走一遍构建流程；
+> 三种方案如何选见 [16](16-boot-options.md)。
+
+
 > 设备：小米平板 6S Pro 12.4（sheng / SM8550）
 > 目标：把开机菜单从 **Sharky Boot Menu（Windows / HyperOS）** 换成
 > **kShimC 菜单（Android / Windows）**，并把 Sharky 侧改成"无菜单直接进 Windows"
