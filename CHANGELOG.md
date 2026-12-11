@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-12 · v1.7.4 对齐 + 三种开机方案文档
+
+- 与上游 [`SharkyWoA/SharkyWoA-sheng`](https://github.com/SharkyWoA/SharkyWoA-sheng) **v1.7.4** 对齐：
+  官方 16 GB UEFI（`SILICIUM_UEFI_16GB.fd` / `UEFI-sheng-16gb.img`）、12 GB FD `66404f54…`、
+  `UEFI-sheng-12gb.img` `953f122c…`、`BootShim.Dualboot.bin` `bdce7741…`
+- 新增 **[docs/16 · 开机方案选择](docs/16-boot-options.md)**：
+  - A. 官方 Sharky 原生菜单（单槽 dualboot，当前使用）
+  - B. 官方 Sharky + A/B 切槽
+  - C. kShimC 多启动菜单
+  - 含对比表、决策树、方案间切换与回滚
+- 重写 `README.md` / `docs/00-index.md`：按「方案选择 → 安装 → 升级 → 原理 → 排障」重新排版
+- [docs/02](docs/02-partition-layout.md) 补充当前分区布局：userdata 583.12 GiB + windata 250 GiB + ESP 300 MiB + stage 10 GiB + win11 128 GiB
+- [docs/06](docs/06-16gb-uefi.md) 标注 v1.7.4 起官方 16 GB 支持，旧合并流程转为历史参考
+- [docs/15](docs/15-fingerprint.md)：FPC1553 指纹驱动 v1.0.46.0 已合并、`fpcsheng.elf` 内置、Windows Hello 实测通过
+
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 

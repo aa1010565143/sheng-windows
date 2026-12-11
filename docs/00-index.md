@@ -1,63 +1,42 @@
-# 00 · 总索引与流程梳理
+# 00 · 总索引
 
 本仓库记录 **小米平板 6S Pro 12.4（`sheng` / SM8550 / 16 GB / 1 TB / HyperOS OS4.0.2.0）**
-刷 Windows 11 ARM64 26H2 的完整流程、脚本与踩坑。
+运行 **Windows 11 ARM64 26H2** 的完整流程、脚本与踩坑。
 
-> 上游工程：[SharkyWoA](https://github.com/SharkyWoA)（UEFI、驱动、一键安装器，AGPL-3.0）
-> 本仓库补充的是：无 Linux/macOS、无 admin 的 Windows 主机上的实操路径、**16 GB 内存映射合并**、
-> 以及两条双系统菜单路线（kShimC / Sharky A/B）。
+- 上游工程：[`SharkyWoA/SharkyWoA-sheng`](https://github.com/SharkyWoA/SharkyWoA-sheng)（UEFI / 驱动 / 一键安装器，AGPL-3.0）
+- 当前对齐基线：**v1.7.4**（2026-12-11）
+- 本仓库补充：无 Linux/macOS 主机实操、16 GB 内存映射历史方案、三种开机方案对比、指纹驱动、故障排查
 
 ---
 
-## 1. 先选路线
+## 1. 按目标分流
 
-| 你的目标 | 走这条 | 入口文档 |
-|---|---|---|
-| **第一次装 Windows**（安卓还在，双系统） | 官方一键安装器 | [09](09-upstream-official-flow.md) |
-| 已装好 Windows，**升级上游新版本**（驱动 + UEFI） | 维护流程 | [11](11-maintenance.md) |
-| **16 GB 机型**（官方只支持 8/12） | 合并静态表 | [06](06-16gb-uefi.md) |
-| 想要**开机菜单直接选 Android / Windows**（不用电脑切槽） | kShimC 多启动 | [12](12-kshimc-menu.md) |
-| 想用 **Sharky 原生菜单 + A/B 切槽** | A/B 方案 | [05](05-boot-chain.md) |
-| 想从零理解原理（GPT / payload / 刷写顺序） | 手工流水线 | [01](01-environment.md)→[04](04-flash.md) |
-| 出问题了 | 故障排查 | [07](07-troubleshooting.md) |
-
-> 推荐组合（本机当前形态）：
-> **kShimC 主菜单**（`boot_a`，Android + Windows）+ **Sharky UEFI 备用**（`boot_b`）
-> + 16 GB 合并镜像 + 官方 `install.bat --update-drivers` 升级驱动。
+| 目标 | 入口 |
+|---|---|
+| **选开机方案**（官方菜单 / A/B 切槽 / kShimC） | **[16 开机方案选择](16-boot-options.md)** |
+| 第一次装 Windows（保留安卓） | [09 官方一键安装器](09-upstream-official-flow.md) |
+| 已装好，升级上游版本（驱动 + UEFI） | [11 维护](11-maintenance.md) · [08 版本表](08-driver-update.md) |
+| 16 GB 机型说明（历史方案） | [06 16GB UEFI](06-16gb-uefi.md) |
+| 自定义开机菜单 | [12 kShimC](12-kshimc-menu.md) |
+| A/B 切槽与回退 | [05 引导链](05-boot-chain.md) |
+| 指纹 / Windows Hello | [15 指纹](15-fingerprint.md) |
+| 从零理解原理 | [01](01-environment.md) → [02](02-partition-layout.md) → [03](03-build-payload.md) → [04](04-flash.md) |
+| 出问题 | [07 故障排查](07-troubleshooting.md) |
 
 ---
 
 ## 2. 三条主线
 
-### 主线 A：全新安装（会重写 GPT）
+```text
+A. 全新安装
+   解锁 → 官方 installer → WinPE 装 Windows → bcdboot 建 ESP → 选开机方案（16）
 
+B. 日常维护（不动 Windows 分区）
+   上游发版 → 下载 installer → install.bat --update-drivers --flash-uefi <方案> → 验证 → 更新 CHANGELOG
+
+C. 引导方案
+   官方单槽 dualboot（A） / A-B 切槽（B） / kShimC 菜单（C） —— 详见 16
 ```
-安卓解锁 → fastboot
-   → 官方 installer（9）
-   → 16 GB UEFI 合并（6）
-   → 刷 winstage / 进 WinPE 装 Windows
-   → bcdboot 建 ESP
-```
-
-### 主线 B：日常维护（不动 Windows 分区）
-
-```
-上游发新版（如 v1.1.16）
-   → 下载 installer zip
-   → patch_uefi_16gb.py 合并 16 GB（6）
-   → install.bat --update-drivers --uefi <16GB 镜像>（11）
-   → 更新 CHANGELOG/版本表 → 提交
-```
-
-### 主线 C：双系统菜单
-
-两条路线二选一（也可共存）：
-
-| | kShimC（推荐） | Sharky A/B |
-|---|---|---|
-| 菜单 | Android + Windows | Windows + HyperOS |
-| 切槽 | 不需要 | 需要 `fastboot --set-active` |
-| 文档 | [12](12-kshimc-menu.md) | [05](05-boot-chain.md) |
 
 ---
 
@@ -65,54 +44,62 @@
 
 | # | 文档 | 用途 | 状态 |
 |---|---|---|---|
-| 01 | [environment](01-environment.md) | Windows 主机搭 Linux 等价工具链 | ✅ |
-| 02 | [partition-layout](02-partition-layout.md) | 读 GPT、合并 linux 分区、算布局 | ✅ |
-| 03 | [build-payload](03-build-payload.md) | 从 ISO 生成 `winstage` | ✅ |
-| 04 | [flash](04-flash.md) | GPT / winstage / UEFI 刷写顺序 | ✅ |
-| 05 | [boot-chain](05-boot-chain.md) | Sharky A/B 双系统 + 一键切槽脚本 | ✅ |
-| 06 | [16gb-uefi](06-16gb-uefi.md) | 16 GB 静态映射合并 | ✅ |
-| 07 | [troubleshooting](07-troubleshooting.md) | `0xc0000185`、蓝屏、密码、LUN4 GPT | ✅ |
-| 08 | [driver-update](08-driver-update.md) | 只更新驱动 | ✅ |
+| 01 | [environment](01-environment.md) | 主机环境与工具链 | ✅ |
+| 02 | [partition-layout](02-partition-layout.md) | GPT 读取、分区布局（含当前 583+250 GiB） | ✅ |
+| 03 | [build-payload](03-build-payload.md) | ISO → `winstage` 载荷 | ✅ |
+| 04 | [flash](04-flash.md) | 刷写顺序与命令 | ✅ |
+| 05 | [boot-chain](05-boot-chain.md) | 官方 A/B 切槽方案 | ✅ |
+| 06 | [16gb-uefi](06-16gb-uefi.md) | 16 GB 内存映射（历史合并方案 + v1.7.4 官方版） | ✅ |
+| 07 | [troubleshooting](07-troubleshooting.md) | 蓝屏 / Device Error / GPT 回滚 | ✅ |
+| 08 | [driver-update](08-driver-update.md) | 驱动升级与各版本对照表 | ✅ |
 | 09 | [upstream-official-flow](09-upstream-official-flow.md) | 官方安装器参数与流程 | ✅ |
-| 10 | [upstream-repos](10-upstream-repos.md) | 上游 17 个仓库索引 | ✅ |
-| 11 | [maintenance](11-maintenance.md) | 上游更新→合并→刷入→提交 | ✅ |
-| 12 | [kshimc-menu](12-kshimc-menu.md) | kShimC 菜单改造（反编译+重编） | ✅ 已实机验证 |
+| 10 | [upstream-repos](10-upstream-repos.md) | 上游仓库索引 | ✅ |
+| 11 | [maintenance](11-maintenance.md) | 上游更新 → 合并 → 刷入 → 提交 | ✅ |
+| 12 | [kshimc-menu](12-kshimc-menu.md) | kShimC 菜单改造（反编译 + 重编） | ✅ 实机验证 |
 | 13 | [upstream-proposal](13-upstream-proposal.md) | 待提交上游的 issue/PR 草稿 | 📝 |
-| 14 | [video-stack](14-video-stack.md) | Android/Windows 解码栈差异 + D3D11VideoProcessor 旋转补齐 | ✅ |
-| 15 | [fingerprint](15-fingerprint.md) | 指纹驱动 WinShengFpc v1.0.46.0（已合并、自动安装、需 fpcsheng.elf 固件） | ✅ |
+| 14 | [video-stack](14-video-stack.md) | Android/Windows 解码栈差异 | ✅ |
+| 15 | [fingerprint](15-fingerprint.md) | FPC1553 指纹驱动 v1.0.46.0（已合并 + 固件内置 + 独立包） | ✅ 实机验证 |
+| 16 | [boot-options](16-boot-options.md) | **三种开机方案对比、选择、切换** | ✅ |
 
 ---
 
-## 4. 版本对齐（当前）
+## 4. 版本对齐（v1.7.4）
 
-| 项 | 值 |
+| 文件 | sha256 |
 |---|---|
-| 上游基线 | **v1.7.4**（16 GB 内存 UEFI / 托盘修复） |
-| 官方 12 GB UEFI | `05d30365ca23b0a2d83e49d9135896a491b9340a3964724c5246dbb06ab08892` |
-| 本仓库 16 GB 合并 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B） |
-| kShimC 最终镜像 | `ecefb2b94522890bd4fd12f58ad63be12001e97071d3f3f607de22c79181c6e0`（53.01 MiB） |
-| 实测内存 | ≈15 GB |
+| `UEFI-sheng-12gb.img` | `953f122cc12c18015389441ff64eda7da5cf95c0a529bf2f57ab5d376fab7633` |
+| `SILICIUM_UEFI_12GB.fd` | `66404f5431ced96f67494811b0e405438f6ce08376310cef9277d1fda14c1d9e` |
+| `UEFI-sheng-16gb.img`（官方） | `e5ee432596bd817e052ccd16a3067f064e4a63ceb885bde66e0344ec86c16e4f` |
+| `SILICIUM_UEFI_16GB.fd`（官方） | `1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a` |
+| `BootShim.Dualboot.bin` | `bdce7741283ea1cd50be2fd7390ef49fcac28014d26d3af1e34fae50146e04bd` |
+| `fpcsheng.elf`（指纹固件） | `4ea53ef678132a0114b6c1d276b8d526fff4ba0d9f7bb798505477984b70d88b` |
+
+> v1.7.4 前 16 GB 机型需手工合并静态表（[06](06-16gb-uefi.md)）；现在官方直接提供 16 GB FD，**无需合并**。
 
 ---
 
 ## 5. 命令速查
 
 ```bash
-# 切到安卓 / 回 Windows（A/B 方案；桌面也有 .bat，见 05）
+# 官方单槽 dualboot：安装 / 升级（推荐）
+install.bat --update-drivers --ram 16 --flash-uefi dualboot --iso <ISO> --non-interactive
+
+# 只更新驱动（不动引导）
+install.bat --update-drivers --flash-uefi no --iso <ISO> --non-interactive
+
+# A/B 切槽
 fastboot --set-active=a && fastboot reboot
 fastboot --set-active=b && fastboot reboot
 
-# 16 GB 合并
+# 查看/检查 dualboot 镜像
+python installer/patch_dualboot.py inspect boot_a.img
+
+# 16 GB 旧方案（仅 v1.7.4 前需要）
 python scripts/patch_uefi_16gb.py -i dist/UEFI-sheng-12gb.img -o UEFI-sheng-16gb.img
-python scripts/verify_uefi.py     -i dist/UEFI-sheng-12gb.img -n UEFI-sheng-16gb.img
 
-# 升级驱动 + UEFI（官方）
-install.bat --update-drivers --ram 12 --uefi UEFI-sheng-16gb.img --iso <ISO> --non-interactive
-
-# 救砖：LUN4 GPT 损坏（全部 boot 报 Device Error）
+# 救砖：LUN4 GPT 损坏
 fastboot flash partition:4 gpt_restore4_lun4.bin
-fastboot erase misc
-fastboot continue
+fastboot erase misc && fastboot continue
 
 # 临时引导 UEFI
 fastboot boot UEFI-sheng-16gb.img
@@ -122,6 +109,6 @@ fastboot boot UEFI-sheng-16gb.img
 
 ## 6. 三条铁律
 
-1. **先备份**：GPT（`partition:0`、`partition:4`）、`boot_a`、`userdata` 里重要数据
-2. **16 GB 机型别用官方 `--ram 12` 的默认镜像**，一定要带 `--uefi` 指定合并版
-3. **出现"所有 boot 都 `Device Error`"先查 LUN4 GPT**，不要怀疑镜像（见 07）
+1. **先备份**：GPT（`partition:0`、`partition:4`）、`boot_a`、`userdata` 重要数据
+2. **16 GB 机型别用 `--ram 12` 的默认 FD**（v1.7.4 起用 `--ram 16` 自动选 16 GB FD）
+3. **所有 boot 都 `Device Error` 先查 LUN4 GPT**（见 [07](07-troubleshooting.md)）

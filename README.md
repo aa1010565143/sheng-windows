@@ -1,100 +1,123 @@
 # sheng-windows
 
-小米平板 6S Pro 12.4（`sheng` / SM8550 / 骁龙 8 Gen 2 / 16 GB）刷 **Windows 11 ARM64 26H2** 的
-完整流程记录、脚本与踩坑总结 —— 包括 **无 Linux/macOS、无 admin 的 Windows 主机**上的实操路径、
-**16 GB 内存映射合并**，以及两条双系统菜单路线（kShimC / Sharky A/B）。
+小米平板 6S Pro 12.4（`sheng` / SM8550 / 骁龙 8 Gen 2 / 16 GB / 1 TB UFS）运行
+**Windows 11 ARM64 26H2** 的完整实践仓库：一键安装、开机方案选择、驱动/UEFI 升级、故障排查。
 
-上游工程：[SharkyWoA](https://github.com/SharkyWoA)（UEFI、驱动、一键安装器，AGPL-3.0）。
+上游工程：[`SharkyWoA/SharkyWoA-sheng`](https://github.com/SharkyWoA/SharkyWoA-sheng)（UEFI / 驱动 / 一键安装器，AGPL-3.0）
+当前对齐基线：**v1.7.4**（2026-12-11）
 
-> ⚠️ 全程会重写 GPT、覆盖 `boot_a`、压缩/重建 `userdata`，**数据不可恢复**，请先备份。
-> 仅供学习交流，风险自负。
-
----
-
-## 🚦 从哪开始
-
-**看 [docs/00-index.md](docs/00-index.md)** —— 按目标分流：
-
-| 目标 | 入口 |
-|---|---|
-| 第一次装 Windows（双系统） | [docs/09](docs/09-upstream-official-flow.md) 官方一键安装器 |
-| 已装好，升级上游新版本（驱动 + UEFI） | [docs/11](docs/11-maintenance.md) 维护流程 |
-| 16 GB 机型 | [docs/06](docs/06-16gb-uefi.md) 合并静态表 |
-| 开机菜单直接选 Android / Windows（不用电脑切槽） | [docs/12](docs/12-kshimc-menu.md) kShimC |
-| Sharky 原生菜单 + A/B 切槽 | [docs/05](docs/05-boot-chain.md) |
-| 出问题 | [docs/07](docs/07-troubleshooting.md) |
+> ⚠️ 会改写 GPT、`boot_a`、`userdata`，**数据不可恢复**，先备份。
+> 仅供学习交流，风险自负；请勿转载上游文件到国内网盘/酷安。
 
 ---
 
-## 实测设备
+## 🚦 第一步：选开机方案
 
-| 项目 | 值 |
-|---|---|
-| 型号 | 小米平板 6S Pro 12.4（`24018RPACC`，`sheng`） |
-| SoC | 高通 SM8550（骁龙 8 Gen 2） |
-| 内存 / 存储 | 16 GB LPDDR5X / 1 TB UFS 4.0 |
-| 系统 | HyperOS `OS4.0.2.0.XPYCNXM` |
-| 解锁 | Bootloader 已解锁（`unlocked:yes`） |
-| UFS 扇区 | 4096 B（GPT 也是 4K LBA） |
+三种方案**互斥占用 `boot_a`**（同一时间只能存在一种），详见 **[docs/16 · 开机方案选择](docs/16-boot-options.md)**：
 
----
-
-## 当前形态（本机已验证）
+| 方案 | 菜单 | 切换方式 | 适合 |
+|---|---|---|---|
+| **官方 Sharky 原生菜单**（推荐，当前形态） | Windows / HyperOS / FASTBOOT | 菜单里直接选，无需电脑 | 日常双系统，单槽 dualboot（v1.6.0+） |
+| **官方 Sharky + A/B 切槽** | 传统双槽，菜单跟随活跃槽 | `fastboot --set-active=a/b` | 需要两套独立引导、保留回退槽 |
+| **kShimC 多启动** | Android / Windows（8 s 倒计时） | 菜单直接选，无需电脑 | 不想依赖 A/B 切槽、要自定义菜单 |
 
 ```
-LUN0：userdata 833 GiB | winesp 300 MiB | winstage 10 GiB | win11 128 GiB
-boot_a：kShimC 多启动（Android + Windows 菜单，53.01 MiB）
-boot_b：Sharky UEFI（备用菜单，fastboot --set-active=b 可回退）
-ESP：Windows Boot Manager（bcdboot 重建）
+                 ┌─ 官方单槽 dualboot（BootShim.Dualboot + patch_dualboot.py）→ boot_a 内嵌 UEFI
+ boot_a 放什么 ──┼─ 官方 A/B（UEFI 写槽 + fastboot --set-active）             → 两槽互备
+                 └─ kShimC（自定义 shim + 原厂内核 + UEFI 载荷）              → 自绘菜单
 ```
-
-开机 → kShimC 菜单（8 s，默认 Android）：
-- 选 **Android** → 原厂内核进 HyperOS
-- 选 **Windows** → BootShim + UEFI 载荷直接进 Windows 11（跳过 Sharky 菜单）
-
-Windows 任务管理器显示 **≈15 GB**（16 GB 静态表/动态识别生效）。
 
 ---
 
-## 版本对齐
+## 📂 仓库结构
+
+```
+docs/
+  00-index.md            总索引（按目标分流）
+  01-environment.md      主机环境与工具链
+  02-partition-layout.md GPT / 分区布局（含当前本机 583 GiB + 250 GiB 布局）
+  03-build-payload.md    ISO → winstage 载荷
+  04-flash.md            刷写顺序与命令
+  05-boot-chain.md       官方 A/B 切槽方案
+  06-16gb-uefi.md        16 GB 内存映射（v1.7.4 起官方已支持）
+  07-troubleshooting.md  故障排查
+  08-driver-update.md    驱动 / UEFI 升级与版本表
+  09-upstream-official-flow.md  官方一键安装器流程
+  10-upstream-repos.md   上游仓库索引
+  11-maintenance.md      上游更新维护流程
+  12-kshimc-menu.md      kShimC 菜单改造（反编译 + 重编）
+  13-upstream-proposal.md 待提交上游的 issue/PR 草稿
+  14-video-stack.md      Android/Windows 解码栈差异
+  15-fingerprint.md      FPC1553 指纹驱动（已合并 + 固件内置）
+  16-boot-options.md     ★ 三种开机方案对比与选择
+scripts/                 Windows 上可直接运行的脚本（GPT、16GB 合并、切槽 .bat）
+patches/                 16GB 合并、跳过 Sharky 菜单、DXVK 旋转等补丁
+tools/                   GPU 视频处理器测试工具
+```
+
+---
+
+## 🖥 本机当前形态（2026-12-12 实测）
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | **v1.7.4**（16 GB 内存 UEFI / 托盘修复） |
-| 官方 12 GB UEFI | `05d30365ca23b0a2d83e49d9135896a491b9340a3964724c5246dbb06ab08892` |
-| 本仓库 16 GB 合并 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B） |
-| kShimC 最终镜像 | `08d159e30574b020b2eb41f069cd8d6a946bdc60456f22aeb4f3a341f128cd50`（53.01 MiB） |
+| 型号 | Xiaomi Pad 6S Pro 12.4（`24018RPACC`） |
+| SoC / 内存 | SM8550 / 16 GB LPDDR5X |
+| 存储 | 1 TB UFS 4.0，4096 B 逻辑扇区 |
+| Android | HyperOS `OS4.0.2.0.XPYCNXM` |
+| 引导 | **官方单槽 dualboot**（`BootShim.Dualboot` + 16 GB UEFI，`boot_a`） |
+| 分区 | userdata **583.12 GiB** + windata **250 GiB** + winesp 300 MiB + winstage 10 GiB + win11 128 GiB |
+| 驱动 | v1.7.4（Adreno740 2.18.1.0 / NovatekTouch 2.4.7.0 / GptGuard / FPC1553 指纹） |
+| Windows 内存识别 | ≈15 GB |
 
 ---
 
-## 目录
+## ⚡ 常见任务速查
 
-```
-docs/      00 总索引；01-13 分步文档（13 为待提交上游的 issue 草稿）
-scripts/   Windows 上可直接跑的脚本（GPT、16GB 合并、切槽 .bat）
-patches/   0001/0002 16GB 合并补丁、0003 跳过 Sharky 菜单补丁
-```
+| 我要… | 文档 |
+|---|---|
+| 第一次装 Windows（保留安卓） | [09 官方一键安装器](docs/09-upstream-official-flow.md) |
+| 升级到上游新版本（驱动 + UEFI） | [11 维护](docs/11-maintenance.md) / [08 版本表](docs/08-driver-update.md) |
+| 在三种开机方案之间选择/切换 | **[16 开机方案](docs/16-boot-options.md)** |
+| 用 kShimC 自定义菜单 | [12 kShimC](docs/12-kshimc-menu.md) |
+| A/B 切槽 / 回退 | [05 引导链](docs/05-boot-chain.md) |
+| 指纹（Windows Hello） | [15 指纹](docs/15-fingerprint.md) |
+| 只装指纹驱动（不影响其他） | [15 · 独立安装包](docs/15-fingerprint.md) |
+| 出问题（蓝屏/Device Error/回滚） | [07 排障](docs/07-troubleshooting.md) |
 
 ---
 
-## 已知坑（都是实测踩到的）
+## 🧭 版本对齐（v1.7.4）
+
+| 文件 | sha256 |
+|---|---|
+| `UEFI-sheng-12gb.img` | `953f122cc12c18015389441ff64eda7da5cf95c0a529bf2f57ab5d376fab7633` |
+| `SILICIUM_UEFI_12GB.fd` | `66404f5431ced96f67494811b0e405438f6ce08376310cef9277d1fda14c1d9e` |
+| `UEFI-sheng-16gb.img`（官方） | `e5ee432596bd817e052ccd16a3067f064e4a63ceb885bde66e0344ec86c16e4f` |
+| `SILICIUM_UEFI_16GB.fd`（官方） | `1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a` |
+| `BootShim.Dualboot.bin` | `bdce7741283ea1cd50be2fd7390ef49fcac28014d26d3af1e34fae50146e04bd` |
+| `fpcsheng.elf`（指纹固件） | `4ea53ef678132a0114b6c1d276b8d526fff4ba0d9f7bb798505477984b70d88b` |
+
+> v1.7.4 起官方直接提供 16 GB UEFI，**不再需要手工合并静态表**（旧方案见 [06](docs/06-16gb-uefi.md)）。
+
+---
+
+## 🩹 已知坑（节选）
 
 | 现象 | 根因 | 处理 |
 |---|---|---|
-| WinPE 蓝屏 `0xc0000185` | UEFI `ScsiDiskDxe` 单次读 600+ MiB `boot.wim` 时 bounce buffer 溢出 | 升级到 **v1.1.0+** |
-| 中文 zh-CN WinPE 找不到系统盘 | `diskpart list disk` 首列是「磁盘」，脚本按 `Disk` 匹配失败 | v1.1.0 已修；或换 en-US ISO |
-| 安装完重启却回到安卓 | UEFI 是 `fastboot boot` 临时加载的 | 写进 boot 槽，或改用 kShimC（12） |
-| 首次登录提示密码已过期 | unattend 里空密码 | `Shift×5` → SYSTEM cmd → `net user sheng 123456` |
-| Windows 只认到 ~10.9 GB | 用了官方 12 GB 静态映射 | 16 GB 合并镜像（06） |
-| 选 HyperOS 后回不到 Windows | A/B 槽被切到 A/B，ABL 只认活跃槽 | `fastboot --set-active=…`，或 kShimC（12） |
-| 菜单里选 HyperOS 后所有 boot 报 `Device Error` | 旧版 UEFI 切槽写坏 LUN4 GPT | v1.1.16 已修（`10996c3c`）；仍可用 `partition:4` 备份恢复（07） |
-| Wi-Fi 持续下载大文件蓝屏 `0x14B` | v1.1.9 之前 WCN7850 `RecoveryPolicy=1` | 升级 v1.1.10+，见（08） |
+| WinPE `0xc0000185` | 旧 UEFI ScsiDiskDxe bounce buffer | 升级 v1.1.0+ |
+| 装完重启回安卓 | UEFI 只是 `fastboot boot` 临时加载 | 写进 boot 槽或换用 kShimC/官方 dualboot |
+| 只认到 ~10.9 GB 内存 | 用了 12 GB 静态表 | v1.7.4 官方 16 GB FD，或 [06](docs/06-16gb-uefi.md) |
+| 菜单选 HyperOS 后 Device Error | 旧版 UEFI 写坏 LUN4 GPT | v1.1.16+；`fastboot flash partition:4 <备份>` |
+| Wi-Fi 大流量蓝屏 `0x14B` | WCN7850 RecoveryPolicy | v1.1.10+ |
+| 指纹装不上 | 缺 `fpcsheng.elf` / testsigning 关 | [15](docs/15-fingerprint.md) |
 
 ---
 
-## 许可与归属
+## 许可
 
-- 文档与脚本：MIT（除注明来源者）
-- `patches/` 针对上游 AGPL-3.0 工程的修改，按 AGPL-3.0 分发
-- 上游分发声明：**请勿转载到酷安、请勿使用国内网盘分发上游文件**
-- Windows ISO 请使用微软官方镜像，本仓库不提供任何微软文件
+- 文档与脚本：MIT（注明来源者除外）
+- `patches/` 针对上游 AGPL-3.0 工程，按 AGPL-3.0 分发
+- 上游分发声明：**请勿转载到酷安 / 国内网盘**
+- 不提供任何微软 ISO

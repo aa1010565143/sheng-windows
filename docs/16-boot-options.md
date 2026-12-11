@@ -1,0 +1,200 @@
+# 16 · 开机方案选择：官方 Sharky 原生菜单 / A/B 切槽 / kShimC
+
+> 三种方案都围绕 **`boot_a`（和备用的 `boot_b`）里放什么** 展开，**同一时间只能生效一种**。
+> 选型前先确认：上游基线版本、是否需要电脑切槽、是否要自定义菜单、是否保留回退槽。
+
+---
+
+## 1. 一张表看懂
+
+| | **A. 官方 Sharky 原生菜单**（单槽 dualboot） | **B. 官方 Sharky + A/B 切槽** | **C. kShimC 多启动菜单** |
+|---|---|---|---|
+| 上游支持 | ✅ v1.6.0+ 官方（`BootShim.Dualboot.bin` + `patch_dualboot.py`） | ✅ 官方传统方式 | ⚠️ 本仓库改造（12） |
+| `boot_a` 内容 | BootShim + 16 GB UEFI **单镜像** | 纯 UEFI 镜像 | kShimC 自定义镜像（含原厂内核 + UEFI 载荷） |
+| 开机菜单 | Windows / HyperOS / FASTBOOT | 跟随活跃槽（UEFI 菜单） | Android / Windows（8 s 倒计时） |
+| 切换 Android↔Windows | 菜单直接选 | `fastboot --set-active=a/b` 或 UEFI 菜单 | 菜单直接选 |
+| 需要电脑 | ❌ | ✅（切槽） | ❌ |
+| 升级方式 | `install.bat --update-drivers --flash-uefi dualboot`（原地） | `fastboot flash boot_a/b <UEFI>` | 重新构建 kShimC 镜像后刷 `boot_a` |
+| HyperOS 是否被改 | 否（原厂内核保留在 shim 内） | 否 | 否（原厂内核作为菜单项） |
+| 回退难度 | 低（菜单有 HyperOS） | 低（切槽） | 中（需保留原 boot 备份） |
+| 大小 | ≈50 MB | ≈0.8 MB/槽 | ≈53 MB |
+| 当前设备 | ✅ **正在使用** | 可选 | 曾验证 |
+
+---
+
+## 2. 方案 A：官方 Sharky 原生菜单（推荐）
+
+### 原理
+
+```
+boot_a = BootShim.Dualboot.bin + patch 过的 HyperOS 头 + 16 GB UEFI FD
+   │
+   ├─ 选 Windows  → 跳转内嵌 UEFI → Windows Boot Manager
+   ├─ 选 HyperOS  → 交回原厂内核（Android 正常启动）
+   └─ 选 FASTBOOT → 进 fastboot
+```
+
+- shim 由上游 `patch_dualboot.py` 生成，`boot_a` 仍是合法 Android boot 镜像（保留原厂内核）
+- UEFI 以 16 GB 静态表运行（v1.7.4 官方提供 `SILICIUM_UEFI_16GB.fd`）
+- **HyperOS 侧无感知**，不会改分区、不会切槽
+
+### 安装 / 升级
+
+```bat
+install.bat --update-drivers --ram 16 --flash-uefi dualboot --iso <Win11_ARM64.iso> --non-interactive
+```
+
+- `--flash-uefi dualboot`：WinPE 内原地重建 `boot_a`（先 dry-run 校验）
+- 只更新驱动、不动引导：`--flash-uefi no`
+- 平板本地更新：`Update-OnTablet.bat`（v1.7.4 自带，同样支持 dualboot）
+
+### 验证
+
+```bash
+fastboot getvar current-slot            # a
+python installer/patch_dualboot.py inspect boot_a.img
+```
+
+`inspect` 应输出 `kind=single-slot-dualboot`、`fd_size=0x300000`。
+
+### 适用
+
+- 日常双系统、不想每次切槽
+- 需要保留官方升级路径（`--update-drivers` 一条命令）
+
+---
+
+## 3. 方案 B：官方 Sharky + A/B 切槽
+
+### 原理
+
+```
+boot_a = UEFI 镜像（16 GB FD + gpt 表）
+boot_b = 备用（另一份 UEFI 或原厂 boot）
+ABL 只引导活跃槽 → fastboot --set-active 切换
+```
+
+### 命令
+
+```bash
+# 切到 A（Windows 侧）
+fastboot --set-active=a
+fastboot reboot
+
+# 切到 B（备用/安卓）
+fastboot --set-active=b
+fastboot reboot
+```
+
+槽内 UEFI 更新：
+
+```bash
+fastboot flash boot_a UEFI-sheng-16gb.img
+fastboot flash boot_b UEFI-sheng-16gb.img
+```
+
+### 适用
+
+- 想保留两个独立引导（一个 Windows、一个安卓/实验）
+- 接受切槽需要电脑/另一台设备
+
+### 风险
+
+- 切槽后 ABL 只认活跃槽，忘记切回会以为"安卓丢"。见 [05](05-boot-chain.md)、[07](07-troubleshooting.md)
+
+---
+
+## 4. 方案 C：kShimC 多启动菜单
+
+### 原理
+
+```
+boot_a = kShimC（自定义 shim，53 MiB）
+   ├─ 内嵌原厂 HyperOS 内核（选 Android 时交回）
+   ├─ 内嵌 BootShim + UEFI 载荷（选 Windows 时加载）
+   └─ 8 s 倒计时菜单（默认 Android）
+```
+
+- 不依赖 ABL 切槽，`fastboot --set-active` 意义变小
+- 菜单文字/超时/默认项可改（反编译 + 重编，见 [12](12-kshimc-menu.md)）
+- 镜像需与上游 UEFI 同步升级（否则 UEFI 落后）
+
+### 构建与刷入
+
+```bash
+python scripts/build_kshimc.py --uefi dist/UEFI-sheng-16gb.img --boot stock_boot.img --out boot_kshimc.img
+fastboot flash boot_a boot_kshimc.img
+fastboot reboot
+```
+
+> 具体参数与反编译细节见 [12](12-kshimc-menu.md)；上游升级后需重新构建。
+
+### 适用
+
+- 不想依赖 A/B 切槽、要自定义菜单
+- 能从 Windows 主机完成构建
+
+### 代价
+
+- 每次上游 UEFI 更新都要重建镜像
+- 体积大（≈53 MB），`boot_a` 分区需足够（本机 128 MB）
+
+---
+
+## 5. 怎么选（决策树）
+
+```
+需要「开机不用电脑就切 Android/Windows」？
+├─ 是 → 要官方升级路径、少折腾？
+│        ├─ 是 → A（官方单槽 dualboot，推荐）
+│        └─ 否 → C（kShimC，自定义菜单）
+└─ 否 → 想保留两个独立引导/回退槽？
+         ├─ 是 → B（A/B 切槽）
+         └─ 否 → A（最省事）
+```
+
+---
+
+## 6. 方案间切换
+
+> 切换前**备份当前 `boot_a`**：`fastboot flash boot_a` 会被覆盖。
+
+```bash
+# 备份
+fastboot fetch boot_a boot_a.backup.img    # 或从已知镜像重建
+
+# A → C
+fastboot flash boot_a boot_kshimc.img
+fastboot reboot
+
+# C → A
+install.bat --update-drivers --flash-uefi dualboot --ram 16 --iso <ISO> --non-interactive
+
+# A/B 互切
+fastboot --set-active=b
+```
+
+> `fastboot fetch` 并非所有 fastboot 版本支持；更稳妥的方式是保留当初刷入的镜像文件。
+
+---
+
+## 7. 当前设备状态（2026-12-12）
+
+| 项 | 值 |
+|---|---|
+| 生效方案 | **A. 官方单槽 dualboot** |
+| `boot_a` | BootShim.Dualboot + v1.7.4 16 GB UEFI（`SILICIUM_UEFI_16GB.fd`） |
+| UEFI sha256 | `1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a` |
+| 分区 | userdata 583.12 GiB / windata 250 GiB / winesp 300 MiB / winstage 10 GiB / win11 128 GiB |
+| 驱动 | v1.7.4 + FPC1553 指纹（Windows Hello 正常） |
+
+---
+
+## 8. 常见问题
+
+| 问题 | 处理 |
+|---|---|
+| 菜单只有 HyperOS / FASTBOOT，没有 Windows | UEFI 认不到 ESP 里的 `bootmgfw.efi`；检查 winesp 是否被格、分区表是否被 GptGuard/UEFI "修复"过（见 07） |
+| 选 Windows 又回菜单 | UEFI 载荷与 FD 不匹配（12 GB FD 配 16 GB 表）；重刷对应版本 |
+| 升级后菜单消失 | `--flash-uefi no` 只更新驱动；引导需要 `dualboot` 或重新刷 kShimC |
+| `Device Error` 全部 boot 失败 | LUN4 GPT 损坏，`fastboot flash partition:4 gpt_restore4_lun4.bin`（07） |
