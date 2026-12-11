@@ -92,3 +92,20 @@ Get-Content C:\WinSheng\logs\winsheng_fpc.txt -Tail 20
 - 与 `NanosicKeyboard` 共享 RPMB listener：如遇 `0x2000` 冲突，替换
   `drivers/NanosicKeyboard/NanosicKeyboard.sys` 为 `optional_kbd_rpmb_fix/` 内的版本
 - 损坏模板库可删除 `C:\Windows\System32\drivers\winsheng_fpc.db`（会丢已录入指纹）
+
+## 7. 实测记录（2026-12-12）
+
+平板上执行 `install.bat --update-drivers --flash-uefi dualboot` 后：
+
+| 检查 | 结果 |
+|---|---|
+| `Get-PnpDevice -Class Biometric` | OK（`Xiaomi Pad 6S Pro FPC1553 Fingerprint Sensor (WinSheng)`） |
+| `WbioSrvc` | Running |
+| `C:\Windows\System32\drivers\fpcsheng.elf` | 2,232,408 B |
+| `winsheng_fpc.log` | `STEP5G_FPC_OK` |
+| Windows Hello | 指纹录入 + 指纹登录 **均正常** |
+
+同时这次升级把 UEFI 从 v1.7.2（`05d30365…`）更新到 **v1.7.4 官方 16GB**（`66404f54…`），
+单槽双系统原地升级，HyperOS 未受影响。
+
+> 上游 PR：[SharkyWoA-sheng#27](https://github.com/SharkyWoA/SharkyWoA-sheng/pull/27)
