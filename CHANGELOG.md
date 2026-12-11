@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 · 部署阶段改为中英双语
+
+- WinPE 部署脚本 27 条、install.bat 8 条提示改为 **中文 / English** 双语
+  （en-US WinPE 缺字体时仍可读英文；中文控制台显示中文）
+- 安装包重传：`sheng-windows-installer-v1.7.4-zh.zip` sha256 `9b5022e69b47d14f3af4b77b65d8255e1c5c0d799d6d85310b09c344125f5e03`
+
 ## 2026-12-12 · 部署阶段中文化
 
 - `installer-pack/installer/install.bat`：补充 8 条部署阶段提示（Python/发布目录/配置摘要/UAC 等）中文
