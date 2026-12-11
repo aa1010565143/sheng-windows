@@ -95,7 +95,9 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 
 也可以用 `wmic computersystem get TotalPhysicalMemory`（WinPE 里可用）。
 
-> v1.6.0 的 UEFI 更新到 `05d30365…`；v1.7.x 的 UEFI 与 v1.6.0 字节相同，`SILICIUM_UEFI_16GB.fd`（`21ade8b6…`）与单槽 dualboot 镜像继续有效。
+> v1.6.0 的 UEFI 为 `05d30365…`；v1.7.0–v1.7.3 未变；**v1.7.4 起官方直接提供 16 GB 版**
+> `SILICIUM_UEFI_16GB.fd`（`1c8afc2e…`）与 `UEFI-sheng-16gb.img`，不再需要手工改静态表。
+> 旧的合并镜像 `21ade8b6…`（由 v1.6.0 12 GB FD 改 `0xFF8C` 得到）已被官方版取代。
 > 2026-12-07 实测：v1.1.16 UEFI + 16GB 合并镜像，Windows 任务管理器显示 **≈15 GB**；
 > 官方 `install.bat --update-drivers` 升级后屏幕自动旋转生效。
 
@@ -110,6 +112,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | v1.1.16 | `12b5e47720ba26eb12298c617e34ea50e410db742291a18451a1d700d52c9c6e` | 屏幕自动旋转传感器（QcomAudio/QcomSensors）+ Adreno740 UMD 同步；UEFI 再次更新 |
 | v1.2.3 | `11dedeff53dc40986a705c4276f794aa06ceb3689caec8e68d5998582e7eaaf3` | UEFI 新增 ACPI `spi4@0xa90000` GIC_SPI 357（触控中断）；Adreno740/QcomIris/NovatekTouch 更新 |
 | v1.6.0 | `05d30365ca23b0a2d83e49d9135896a491b9340a3964724c5246dbb06ab08892` | 官方 **Single-Slot Multi-OS Dualboot**（`BootShim.Dualboot.bin` + `patch_dualboot.py`）；dist 直接提供 `SILICIUM_UEFI*.fd` |
+| v1.7.4 | `66404f5431ced96f67494811b0e405438f6ce08376310cef9277d1fda14c1d9e` | **官方 16 GB 内存版本**：`SILICIUM_UEFI_16GB.fd`（`1c8afc2e…`）+ `UEFI-sheng-16gb.img`（`e5ee4325…`）；8 GB `SILICIUM_UEFI.fd`（`8e894b2a…`）；`--flash-uefi dualboot` 可在 WinPE 内原地升级单槽双系统 |
 
 对应合并后的 16 GB 镜像：
 
@@ -119,6 +122,7 @@ v1.1.0 官方 12gb 镜像  +  静态表兜底改成 16 GB
 | v1.1.10 | `6d647f9e67c51b061b7e38b848e3f8096bbf3d253c64411ff2afdd677e793ecf` |
 | v1.1.16 | `c625ed2fdaf60faf91a8394538242f8cb8fd0127c2d5dfe96fded2a8043e39e9` |
 | v1.2.3 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc` |
+| **v1.7.4（官方）** | `1c8afc2eafe05238ae6584615ebb448df1a2106d6b3573e5cb95ed71d9915d3a`（FD 自带，无需合并） |
 
 两者都满足：FD 内只差 1 字节（`0xFF8C`，`0x02 → 0x03`）、`sheng.dtb` 140142 字节未变、文件 790528 字节。
 

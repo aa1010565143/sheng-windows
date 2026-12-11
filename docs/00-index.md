@@ -79,6 +79,7 @@
 | 12 | [kshimc-menu](12-kshimc-menu.md) | kShimC 菜单改造（反编译+重编） | ✅ 已实机验证 |
 | 13 | [upstream-proposal](13-upstream-proposal.md) | 待提交上游的 issue/PR 草稿 | 📝 |
 | 14 | [video-stack](14-video-stack.md) | Android/Windows 解码栈差异 + D3D11VideoProcessor 旋转补齐 | ✅ |
+| 15 | [fingerprint](15-fingerprint.md) | 指纹驱动 FpcFingerprint 现状（v1.7.4 安装包未打包，需自建+固件） | 📝 |
 
 ---
 
@@ -86,7 +87,7 @@
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | **v1.7.2**（DP 闪屏 / 笔橡皮擦 / 平板模式修复） |
+| 上游基线 | **v1.7.4**（16 GB 内存 UEFI / 托盘修复） |
 | 官方 12 GB UEFI | `05d30365ca23b0a2d83e49d9135896a491b9340a3964724c5246dbb06ab08892` |
 | 本仓库 16 GB 合并 | `78b68345f36df0f9cd4da994df33805ab0ef12d43a49b63601a868a94ea656fc`（794,624 B） |
 | kShimC 最终镜像 | `ecefb2b94522890bd4fd12f58ad63be12001e97071d3f3f607de22c79181c6e0`（53.01 MiB） |

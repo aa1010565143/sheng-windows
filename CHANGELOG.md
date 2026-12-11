@@ -3,6 +3,26 @@
 本仓库跟踪上游 [SharkyWoA/SharkyWoA-sheng](https://github.com/SharkyWoA/SharkyWoA-sheng) 的发布，
 并维护一份 16 GB 内存映射的 UEFI 合并镜像。
 
+## 2026-12-12 · 同步上游 v1.7.4
+
+**上游变化**
+
+- **官方 16 GB 内存 UEFI**：dist 直接提供 `SILICIUM_UEFI_16GB.fd`（`1c8afc2e…`）、
+  `UEFI-sheng-16gb.img`（`e5ee4325…`），安装器按 8/12/16 GB 自动识别；旧的
+  "12 GB FD 改 `0xFF8C`" 手工合并镜像（`21ade8b6…`）不再需要
+- UEFI 本体也更新了：12 GB `66404f54…`（v1.6.0 为 `05d30365…`）、8 GB `8e894b2a…`
+- **`ShengSurfaceMode.exe`**：修托盘菜单切到 1080p 再切回后图标/菜单缩小
+- 15 个签名驱动 `pnputil` 全量更新 + `WinShengGptGuard` + 固件 + `WinShengInit.ps1`
+  （USB3 / Wi-Fi / `SanPolicy=1`）
+- 单槽双系统支持 `--flash-uefi dualboot`，WinPE 内原地升级 UEFI，不碰 HyperOS
+
+**注意：本版安装包不含指纹驱动**
+
+`components.toml` / README 里声明了 `FpcFingerprint`（`WinShengFpc.sys` + `WinShengFpcEngine.dll`），
+但 v1.7.4 的 `dist/drivers/` **没有** `FpcFingerprint` 目录——上游目前只提供源码仓
+[`SharkyWoA/FpcFingerprint`](https://github.com/SharkyWoA/FpcFingerprint)（无 Release 资产），
+需要自行用 `build_fpc.py` 构建 + 签名，且依赖设备固件 `fpcsheng.elf`。详见 `docs/15-fingerprint.md`。
+
 ## 2026-12-07 · docs/11 增加「只更新驱动 / 同时更新 UEFI」分支判断
 
 - 先比 `dist/*.img` 的 sha256：全 `SAME` → 只更新驱动；有 `CHANGED` → 看当前菜单方案
