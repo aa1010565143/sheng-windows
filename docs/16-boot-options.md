@@ -5,6 +5,32 @@
 
 ---
 
+## 0. 一键刷入包（推荐入口）
+
+不想手动拼命令的，直接用打包好的刷入包（PC 上运行，内置 fastboot）：
+
+**下载**：[https://github.com/zyc9521/sheng-windows/releases/download/boot-installer-v1.7.4-16gb/sheng-boot-installer-v1.7.4-16gb.zip](https://github.com/zyc9521/sheng-windows/releases/download/boot-installer-v1.7.4-16gb/sheng-boot-installer-v1.7.4-16gb.zip)（44 MB）
+
+| 菜单 | 方案 | 产物 | sha256 |
+|---|---|---|---|
+| 1 | **官方 Sharky 原生菜单**（单槽 dualboot） | `boot_sharky_dualboot_16gb.img` 49,827,840 B | `2474ee1924f60089b0d52e410c494f84379c26c59e839ff106cc5817668201f7` |
+| 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4.img` 55,582,720 B | `8bc1e00933cd14ae20dcf63e899b7c9904a8ca2b80c0ea168a59c94e5c363559` |
+| 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng-16gb.img` 823,296 B | `e5ee432596bd817e052ccd16a3067f064e4a63ceb885bde66e0344ec86c16e4f` |
+
+用法：
+
+```text
+平板关机 → 音量减 + 电源 进入 fastboot → 双击 INSTALL.bat
+→ 选 1/2/3 → 输入 YES → 等待完成 → 重启
+```
+
+- 刷入前自动比对 `payloads/SHA256SUMS.txt`，不一致拒绝
+- 每次写 boot 前需输入 `YES`，并尝试 `fastboot fetch` 备份
+- 只写 `boot_a`/`boot_b`：不改 GPT、不动 Windows 分区与 userdata
+- 8 GB / 12 GB 机型勿直接用（FD 为 16 GB 版）
+
+---
+
 ## 1. 一张表看懂
 
 | | **A. 官方 Sharky 原生菜单**（单槽 dualboot） | **B. 官方 Sharky + A/B 切槽** | **C. kShimC 多启动菜单** |

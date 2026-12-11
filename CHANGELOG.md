@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-12 · 一键刷入包（官方 Sharky 菜单 / kShimC 菜单 / UEFI A-B，16 GB）
+
+- 发布 **`sheng-boot-installer-v1.7.4-16gb.zip`**（44 MB）：
+  - [[Release](https://github.com/zyc9521/sheng-windows/releases/tag/boot-installer-v1.7.4-16gb)]
+  - 菜单 1：官方 Sharky 原生菜单（单槽 dualboot）`boot_sharky_dualboot_16gb.img` 49,827,840 B `2474ee1924f60089b0d52e410c494f84379c26c59e839ff106cc5817668201f7`
+  - 菜单 2：kShimC 多系统菜单 `boot_kshimc_v1.7.4.img` 55,582,720 B `8bc1e00933cd14ae20dcf63e899b7c9904a8ca2b80c0ea168a59c94e5c363559`
+  - 菜单 3：官方 UEFI A/B 槽 `UEFI-sheng-16gb.img` 823,296 B `e5ee432596bd817e052ccd16a3067f064e4a63ceb885bde66e0344ec86c16e4f`
+  - 内置 `tools/fastboot.exe`（platform-tools 36.0.0）、`INSTALL.bat`、`install-boot.ps1`、`payloads/SHA256SUMS.txt`
+  - 刷入前校验哈希、需输入 YES、尝试 `fastboot fetch` 备份
+- `docs/16` 新增 §0 一键刷入包；`README` 快捷入口更新
+
 ## 2026-12-12 · 收录 kShimC 构建脚本与辅助模块
 
 - `scripts/build_kshimc.py`：一条命令重建 kShimC 镜像
