@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-12 · 安装包 v2 修复（可正常运行）
+
+- `sheng-installer-v1.7.4-allram-zh.zip` 重新上传，sha256 `2a07b497023bd6ed3a17e3f604468ba1cafe86b9bbed19398e755831001763db`
+- 修复 4 个问题：
+  1. 中文文件名 `安装-Windows.bat` 在 zip 中按 GBK 存储，解压后乱码 → 改名 **`INSTALL-WINDOWS.bat`**
+  2. 汉化后 `install.bat` 为 GBK，其内嵌 Python 助手按 UTF-8 读取自身导致 `Invalid --release-dir` → 改为 **GBK**
+  3. 上游安装器依赖本机 Python → 包内内置 **`tools/python`（3.12.10）**，启动器自动加 PATH
+  4. 上游脚本自行提权时参数被破坏（`elease-dir`）→ 启动器**先自行 UAC 提权**再调用
+- `docs/16` 增加“v2 修复”说明表
+
 ## 2026-12-12 · 全内存版本一键刷入/安装包（汉化 install.bat）
 
 - 发布 **`sheng-installer-v1.7.4-allram-zh.zip`**（258.6 MB，`3f84c2ed…`）

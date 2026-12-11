@@ -8,12 +8,12 @@
 ## 0. 一键刷入 / 安装包（推荐入口）
 
 **下载**：[sheng-installer-v1.7.4-allram-zh.zip](https://github.com/zyc9521/sheng-windows/releases/download/installer-v1.7.4-allram-zh/sheng-installer-v1.7.4-allram-zh.zip)（258.6 MB）
-sha256 `3f84c2eda0f417d27767cdc9d4134ac467ca5f65046c189a24084f68de1488e9`
+sha256 `2a07b497023bd6ed3a17e3f604468ba1cafe86b9bbed19398e755831001763db`（v2：修复安装器，见下）
 
 包含两部分：
 
 1. **开机方案一键刷入**（`INSTALL.bat`，内置 fastboot，只写 `boot_a`/`boot_b`）
-2. **官方的 Windows 安装/更新器**（`安装-Windows.bat`，**install.bat 已汉化**）
+2. **官方的 Windows 安装/更新器**（`INSTALL-WINDOWS.bat`，**install.bat 已汉化**，内置 Python）
 
 | 菜单 | 方案 | 产物（按内存版本） |
 |---|---|---|
@@ -26,13 +26,22 @@ sha256 `3f84c2eda0f417d27767cdc9d4134ac467ca5f65046c189a24084f68de1488e9`
 
 ```text
 换菜单：平板进 fastboot → INSTALL.bat → 1/2/3 → 选内存版本(8/12/16) → 输入 YES → 重启
-装系统：双击 安装-Windows.bat（中文界面，全新安装或更新驱动+UEFI）
+装系统：双击 INSTALL-WINDOWS.bat（自动 UAC → 中文界面，全新安装或更新驱动+UEFI）
 ```
 
 - 刷入前自动比对 `payloads/SHA256SUMS.txt`，不一致拒绝
 - 每次写 boot 前需输入 `YES`，并尝试 `fastboot fetch` 备份
 - 只写 `boot_a`/`boot_b`：不改 GPT、不动 Windows 分区与 userdata
 - 8/12/16 GB 三套 payload 全部基于 v1.7.4 官方 UEFI FD
+
+### v2 修复（2026-12-12）
+
+| 问题 | 原因 | 修复 |
+|---|---|---|
+| `安装-Windows.bat` 解压后名字乱码/双击无效 | 7-Zip 把中文文件名按 GBK 写入 zip，解压后变 `��װ-Windows.bat` | 改名 **`INSTALL-WINDOWS.bat`**（纯 ASCII） |
+| 安装器报 `Invalid --release-dir` | 汉化后 `install.bat` 变成 GBK，而脚本内嵌的 Python 助手按 UTF-8 读取自身 → 解码失败 | 助手改为按 **GBK** 读取 |
+| 没装 Python 的电脑跑不起来 | 上游安装器依赖本机 Python 生成 payload | 包内内置 **`tools\python`（3.12）**，启动器自动加进 PATH |
+| UAC 提权后参数丢失（`'elease-dir' 不是内部命令`） | 上游脚本自行提权时参数重新拼接出错 | 启动器**先自行 UAC 提权**，再调用 install.bat |
 
 ---
 
