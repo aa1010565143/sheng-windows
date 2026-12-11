@@ -5,79 +5,26 @@
 
 ---
 
-## 0. 一键刷入 / 安装包（推荐入口）
+## 0. 一键包（已拆分为两个）
 
-**下载**：[sheng-installer-v1.7.4-allram-zh.zip](https://github.com/zyc9521/sheng-windows/releases/download/installer-v1.7.4-allram-zh/sheng-installer-v1.7.4-allram-zh.zip)（258.6 MB）
-sha256 `4449db12c0ff4e1d94457d19ce6a8dcb66db004cce041c37d1976d8ecd5595ed`（v4：kShimC 使用 Windows-only UEFI，见下）
+| 包 | 用途 | 大小 | sha256 |
+|---|---|---|---|
+| [sheng-boot-flasher-v1.7.4-zh.zip](https://github.com/zyc9521/sheng-windows/releases/tag/v1.7.4-zh-split/download/v1.7.4-zh-split/sheng-boot-flasher-v1.7.4-zh.zip) | **只换开机菜单**：官方 Sharky / kShimC，8/12/16 GB | 127.9 MB | `45bed48de7e1cceef101c24c85c21423a43888d514af2f8628456b89aec9e521` |
+| [sheng-windows-installer-v1.7.4-zh.zip](https://github.com/zyc9521/sheng-windows/releases/tag/v1.7.4-zh-split/download/v1.7.4-zh-split/sheng-windows-installer-v1.7.4-zh.zip) | **只装/更新 Windows**：汉化 install.bat，内置 Python + fastboot | 204.3 MB | `0678a7b8ffd735712ca80a43084ca68e7c2e99b51a2c0d720d1f80c609114faa` |
 
-包含两部分：
-
-1. **开机方案一键刷入**（`INSTALL.bat`，内置 fastboot，只写 `boot_a`/`boot_b`）
-2. **官方的 Windows 安装/更新器**（`INSTALL-WINDOWS.bat`，**install.bat 已汉化**，内置 Python）
-
-| 菜单 | 方案 | 产物（按内存版本） |
-|---|---|---|
-| 1 | **官方 Sharky 原生菜单**（单槽 dualboot） | `boot_sharky_dualboot_{8,12,16}gb.img`（49,827,840 B） |
-| 2 | **kShimC 多系统菜单**（Android/Windows） | `boot_kshimc_v1.7.4_{8,12,16}gb.img`（55,582,720 B） |
-
-#### v4：kShimC 使用 Windows-only UEFI（两版 FD）
-
-Sharky 菜单是编译进 UEFI 固件的，配置文件无法隐藏内置项（Fastboot 项无条件添加），
-因此为 kShimC 单独编了一版 **Windows-only UEFI**（跳过菜单，直接链式加载第一个 EFI OS）：
-
-| 版本 | 用途 | 8 GB | 12 GB | 16 GB |
-|---|---|---|---|---|
-| 完整菜单（上游 v1.7.4） | 官方 Sharky 原生菜单（dualboot 镜像） | `085b2c10…`（UEFI-sheng.img） | `953f122c…` | `e5ee4325…` |
-| **Windows-only（自编）** | **kShimC 镜像内嵌** | `c43985c9…` | `b177e572…` | `9262e901…` |
-
-对应 kShimC 镜像（已用 Windows-only FD 重建）：
-
-| 内存 | 文件 | sha256 |
-|---|---|---|
-| 8 GB | `8gb/boot_kshimc_v1.7.4_8gb.img` | `1805e57f50b7df972054f5cebeb9a3fcef5bd8c02c70a10db75b21defc856580` |
-| 12 GB | `12gb/boot_kshimc_v1.7.4_12gb.img` | `90d2b080d47d6bfff67fa1338d3b2e3857d583b66ec4b32129dcf7fbf46e9cac` |
-| 16 GB | `16gb/boot_kshimc_v1.7.4_16gb.img` | `2afb5c86eb1f2567f8445a0d90ee3b5814ceeed0c428ffc4bec53fdf6db84eb8` |
-
-构建方式：把上游 `UEFI-sheng` v1.7.4 源码（42 文件）覆盖进 Mu 构建树的 `shengPkg`，
-应用 [`patches/0006-uefi-skip-dynamic-menu-v174.diff`](../patches/0006-uefi-skip-dynamic-menu-v174.diff)
-（`ShengShowDynamicBootMenu` 调用处改为直接选第一个 EFI 项），按 8/12/16 GB 三套内存映射编译出 FD。
-包内同时附带 `*/SILICIUM_UEFI_*_winonly.fd` 供核对。
-
-> ⚠️ 这版 FD 为 **DEBUG** 构建（与之前 v1.2.3 已验证的 no-menu FD 相同配置），
-> 尚未在本机实机验证；如遇 kShimC → Windows 无法启动，用 `INSTALL.bat` 选 1 恢复官方菜单即可。
-| 3 | **官方 UEFI（A/B 槽）** | `UEFI-sheng.img` / `-12gb` / `-16gb`（823,296 B） |
-| 4 | 运行汉化 install.bat（全新安装 / 更新驱动+UEFI） | `installer-pack/` |
-
-安装流程里的**引导方案选择只有 2 项**（不再有临时 fastboot / 旧版双槽选项）：
-
-| 选项 | 行为 |
-|---|---|
-| 1) 官方 Sharky 原生菜单 | 安装器使用 `--flash-uefi dualboot`，WinPE 原地写入单槽双系统菜单 |
-| 2) 多系统 kShimC 菜单 | 启动器先把 `payloads/<内存>/boot_kshimc_v1.7.4_<内存>.img` 刷入 `boot_a`（fastboot + YES 确认），再以 `--flash-uefi no` 运行安装器，安装过程不覆盖 `boot_a` |
-
-> 直接运行 `install.bat` 时菜单同样是 2 项；选 2 只使用 `--flash-uefi no`（不覆盖引导），
-> kShimC 仍需先用 `INSTALL.bat` 选 2 刷入。
-
-用法：
+安装器流程（引导方案已移到单双系统之后，内存只问一次）：
 
 ```text
-换菜单：平板进 fastboot → INSTALL.bat → 1/2/3 → 选内存版本(8/12/16) → 输入 YES → 重启
-装系统：双击 INSTALL-WINDOWS.bat（自动 UAC → 中文界面，全新安装或更新驱动+UEFI）
+1) 操作：全新安装 / 更新驱动+UEFI
+2) 单双系统：双系统 / 单系统
+3) 内存版本：8 / 12 / 16 GB
+4) 引导方案：官方 Sharky 原生菜单 / 多系统 kShimC 菜单
+5) 按提示选择 ISO
 ```
 
-- 刷入前自动比对 `payloads/SHA256SUMS.txt`，不一致拒绝
-- 每次写 boot 前需输入 `YES`，并尝试 `fastboot fetch` 备份
-- 只写 `boot_a`/`boot_b`：不改 GPT、不动 Windows 分区与 userdata
-- 8/12/16 GB 三套 payload 全部基于 v1.7.4 官方 UEFI FD
-
-### v2 修复（2026-12-12）
-
-| 问题 | 原因 | 修复 |
-|---|---|---|
-| `安装-Windows.bat` 解压后名字乱码/双击无效 | 7-Zip 把中文文件名按 GBK 写入 zip，解压后变 `��װ-Windows.bat` | 改名 **`INSTALL-WINDOWS.bat`**（纯 ASCII） |
-| 安装器报 `Invalid --release-dir` | 汉化后 `install.bat` 变成 GBK，而脚本内嵌的 Python 助手按 UTF-8 读取自身 → 解码失败 | 助手改为按 **GBK** 读取 |
-| 没装 Python 的电脑跑不起来 | 上游安装器依赖本机 Python 生成 payload | 包内内置 **`tools\python`（3.12）**，启动器自动加进 PATH |
-| UAC 提权后参数丢失（`'elease-dir' 不是内部命令`） | 上游脚本自行提权时参数重新拼接出错 | 启动器**先自行 UAC 提权**，再调用 install.bat |
+- 选 kShimC：启动器先把 `payloads/<ram>/boot_kshimc_v1.7.4_<ram>.img` 刷入 `boot_a`，再以 `--flash-uefi no` 运行安装器
+- 选官方：安装器以 `--flash-uefi dualboot` 原地写入官方菜单
+- **A/B 切槽方案已放弃**，只保留上述两种
 
 ---
 
@@ -140,7 +87,7 @@ python installer/patch_dualboot.py inspect boot_a.img
 
 ---
 
-## 3. 方案 B：官方 Sharky + A/B 切槽
+## 3. ~~方案 B：官方 Sharky + A/B 切槽~~（已放弃，仅存档）
 
 ### 原理
 

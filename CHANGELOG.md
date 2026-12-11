@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 · 拆分为两个包 + 流程调整（放弃 A/B 切槽）
+
+- 发布 [`v1.7.4-zh-split`](https://github.com/zyc9521/sheng-windows/releases/tag/v1.7.4-zh-split)：
+  - `sheng-boot-flasher-v1.7.4-zh.zip`（127.9 MB，`45bed48de7e1cceef101c24c85c21423a43888d514af2f8628456b89aec9e521`）：只换开机菜单（官方 Sharky / kShimC，8/12/16GB）
+  - `sheng-windows-installer-v1.7.4-zh.zip`（204.3 MB，`0678a7b8ffd735712ca80a43084ca68e7c2e99b51a2c0d720d1f80c609114faa`）：只装/更新 Windows（汉化 install.bat + Python + fastboot）
+- 安装器流程调整：引导方案移到"单双系统"之后；内存版本只询问一次（同时传给 launcher 与 install.bat）
+- 放弃 A/B 切槽方案：刷写器与安装器只保留官方 Sharky 原生菜单 / kShimC 两种；docs/16 方案 B 标记为存档
+- kShimC 镜像使用 Windows-only UEFI（已实机验证：选 Windows 直接进系统，不再弹 Sharky 菜单）
+
 ## 2026-12-12 · v4：kShimC 使用 Windows-only UEFI（两版 FD）
 
 - 用上游 `UEFI-sheng` v1.7.4 源码 + `patches/0006-uefi-skip-dynamic-menu-v174.diff` 自编 **Windows-only UEFI**：
