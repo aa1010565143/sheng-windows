@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 · 部署阶段中文化
+
+- `installer-pack/installer/install.bat`：补充 8 条部署阶段提示（Python/发布目录/配置摘要/UAC 等）中文
+- `installer-pack/installer/generate_payload.py`：**WinPE 部署脚本** 27 条阶段提示中文化
+  （[0/6] 格式化 → [1/6] 应用镜像 → [3/6] 注入驱动 → [5/6] bcdboot → [7/7] 重启 等），
+  生成脚本改用 **GBK** 编码并在开头 `chcp 936`
+- 安装包重传：`sheng-windows-installer-v1.7.4-zh.zip` sha256 `bb32c264fd2c64c90289bbcb811b514f502c4e8a1e7f1b21ff69c06af0d34daf`
+- 提示：en-US WinPE 可能缺少中文字体，个别中文会显示为方块；控制台（PC 端）中文正常
+
 ## 2026-12-12 · 拆分为两个包 + 流程调整（放弃 A/B 切槽）
 
 - 发布 [`v1.7.4-zh-split`](https://github.com/zyc9521/sheng-windows/releases/tag/v1.7.4-zh-split)：
